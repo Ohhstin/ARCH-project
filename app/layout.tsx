@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   description: "Portfolio website for EndDesign Lab",
 };
 
+import PageTransition from "@/components/PageTransition";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -33,9 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col bg-white text-black" suppressHydrationWarning>
         <SplashScreen />
-        <div className="flex-1 flex flex-col min-h-full">
+        <PageTransition>
           {children}
-        </div>
+        </PageTransition>
       </body>
     </html>
   );
