@@ -4,12 +4,15 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
-        port: '',
-      }
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
     ],
-    // Allow locally uploaded images served from /uploads/ (legacy)
+    // Allow locally uploaded images served from /uploads/
     localPatterns: [
       {
         pathname: "/uploads/**",

@@ -10,14 +10,13 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, onClick }: ProjectCardProps) {
   return (
-    <div className="flex gap-4" style={{ width: "350px" }}>
-      {/* Left: Image + meta — the clickable trigger */}
+    <div style={{ width: "350px" }}>
+      {/* Image + meta — the clickable trigger */}
       <button
         type="button"
         onClick={onClick}
         aria-label={`Open ${project.title} project details`}
-        className="flex flex-col gap-2 text-left focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 group"
-        style={{ width: "350px" }}
+        className="w-full flex flex-col gap-2 text-left focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2 group cursor-pointer"
       >
         {/* Image — 350×197px, 16:9 ratio */}
         <div
@@ -65,29 +64,6 @@ export default function ProjectCard({ project, onClick }: ProjectCardProps) {
           </div>
         </div>
       </button>
-
-      {/* Right: Description — vertical sideways text */}
-      {project.description && (
-        <div
-          className="flex items-start pt-1 shrink-0"
-          style={{ width: "110px" }}
-        >
-          <p
-            className="font-mono text-[10px] text-gray-400 leading-relaxed"
-            style={{
-              writingMode: "vertical-rl",
-              textOrientation: "mixed",
-              transform: "rotate(180deg)",
-              maxHeight: "197px",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {project.description}
-          </p>
-        </div>
-      )}
     </div>
   );
 }

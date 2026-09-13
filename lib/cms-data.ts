@@ -1,4 +1,6 @@
 import { neon } from "@neondatabase/serverless";
+import fs from "fs";
+import path from "path";
 
 // ─── Types (unchanged — no downstream breakage) ───────────────────────────────
 
@@ -10,6 +12,8 @@ export interface Project {
   description: string;
   location: string;
   featured: boolean;
+  year?: string;
+  images?: string[];
 }
 
 export interface Employee {
@@ -26,7 +30,35 @@ export interface CmsData {
   employees: Employee[];
 }
 
+// ─── Local JSON fallback helpers ─────────────────────────────────────────────
+
+const DATA_FILE = path.join(process.cwd(), "data", "cms-data.json");
+
+function getLocalData(): CmsData {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const raw = fs.readFileSync(DATA_FILE, "utf-8");
+      return JSON.parse(raw) as CmsData;
+    }
+  } catch (err) {
+    console.error("Failed to read local cms-data.json:", err);
+  }
+  return { heroImage: "", projects: [], employees: [] };
+}
+
+function saveLocalData(data: CmsData): void {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
+  } catch (err) {
+    console.error("Failed to write local cms-data.json:", err);
+  }
+}
+
 // ─── Neon client ──────────────────────────────────────────────────────────────
+
+function hasDb(): boolean {
+  return Boolean(process.env.DATABASE_URL);
+}
 
 function getDb() {
   return neon(process.env.DATABASE_URL!);
@@ -37,7 +69,7 @@ function getDb() {
 let _initDone = false;
 
 export async function ensureInit(): Promise<void> {
-  if (_initDone) return;
+  if (!hasDb() || _initDone) return;
   const sql = getDb();
 
   await sql`
@@ -77,6 +109,9 @@ export async function ensureInit(): Promise<void> {
 // ─── Hero image ───────────────────────────────────────────────────────────────
 
 export async function getHeroImage(): Promise<string> {
+  if (!hasDb()) {
+    return getLocalData().heroImage ?? "";
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`SELECT value FROM cms_settings WHERE key = 'heroImage'`;
@@ -84,6 +119,12 @@ export async function getHeroImage(): Promise<string> {
 }
 
 export async function setHeroImage(url: string): Promise<void> {
+  if (!hasDb()) {
+    const data = getLocalData();
+    data.heroImage = url;
+    saveLocalData(data);
+    return;
+  }
   await ensureInit();
   const sql = getDb();
   await sql`
@@ -108,6 +149,9 @@ function rowToProject(row: any): Project {
 }
 
 export async function getProjects(): Promise<Project[]> {
+  if (!hasDb()) {
+    return getLocalData().projects ?? [];
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`SELECT * FROM projects ORDER BY created_at ASC`;
@@ -115,6 +159,10 @@ export async function getProjects(): Promise<Project[]> {
 }
 
 export async function getProject(id: string): Promise<Project | null> {
+  if (!hasDb()) {
+    const projects = getLocalData().projects ?? [];
+    return projects.find((p) => p.id === id) ?? null;
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`SELECT * FROM projects WHERE id = ${id}`;
@@ -122,6 +170,17 @@ export async function getProject(id: string): Promise<Project | null> {
 }
 
 export async function upsertProject(p: Project): Promise<Project> {
+  if (!hasDb()) {
+    const data = getLocalData();
+    const idx = data.projects.findIndex((item) => item.id === p.id);
+    if (idx >= 0) {
+      data.projects[idx] = p;
+    } else {
+      data.projects.push(p);
+    }
+    saveLocalData(data);
+    return p;
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`
@@ -140,6 +199,12 @@ export async function upsertProject(p: Project): Promise<Project> {
 }
 
 export async function deleteProject(id: string): Promise<void> {
+  if (!hasDb()) {
+    const data = getLocalData();
+    data.projects = data.projects.filter((p) => p.id !== id);
+    saveLocalData(data);
+    return;
+  }
   await ensureInit();
   const sql = getDb();
   await sql`DELETE FROM projects WHERE id = ${id}`;
@@ -159,6 +224,9 @@ function rowToEmployee(row: any): Employee {
 }
 
 export async function getEmployees(): Promise<Employee[]> {
+  if (!hasDb()) {
+    return getLocalData().employees ?? [];
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`SELECT * FROM employees ORDER BY created_at ASC`;
@@ -166,6 +234,17 @@ export async function getEmployees(): Promise<Employee[]> {
 }
 
 export async function upsertEmployee(e: Employee): Promise<Employee> {
+  if (!hasDb()) {
+    const data = getLocalData();
+    const idx = data.employees.findIndex((item) => item.id === e.id);
+    if (idx >= 0) {
+      data.employees[idx] = e;
+    } else {
+      data.employees.push(e);
+    }
+    saveLocalData(data);
+    return e;
+  }
   await ensureInit();
   const sql = getDb();
   const rows = await sql`
@@ -182,6 +261,12 @@ export async function upsertEmployee(e: Employee): Promise<Employee> {
 }
 
 export async function deleteEmployee(id: string): Promise<void> {
+  if (!hasDb()) {
+    const data = getLocalData();
+    data.employees = data.employees.filter((e) => e.id !== id);
+    saveLocalData(data);
+    return;
+  }
   await ensureInit();
   const sql = getDb();
   await sql`DELETE FROM employees WHERE id = ${id}`;

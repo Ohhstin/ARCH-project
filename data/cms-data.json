@@ -56,5 +56,48 @@
       "featured": false
     }
   ],
-  "employees": []
+  "employees": [
+    {
+      "id": "1",
+      "name": "Name of the person",
+      "role": "01. GRAPHIC DESIGNER",
+      "bio": "India",
+      "imageUrl": ""
+    },
+    {
+      "id": "2",
+      "name": "Name of the person",
+      "role": "02. LEAD ARCHITECT",
+      "bio": "India",
+      "imageUrl": ""
+    },
+    {
+      "id": "3",
+      "name": "Name of the person",
+      "role": "03. SPATIAL DESIGNER",
+      "bio": "India",
+      "imageUrl": ""
+    },
+    {
+      "id": "4",
+      "name": "Name of the person",
+      "role": "04. URBAN PLANNER",
+      "bio": "India",
+      "imageUrl": ""
+    },
+    {
+      "id": "5",
+      "name": "Name of the person",
+      "role": "05. INTERIOR ARCHITECT",
+      "bio": "India",
+      "imageUrl": ""
+    },
+    {
+      "id": "6",
+      "name": "Name of the person",
+      "role": "06. STRUCTURAL DESIGNER",
+      "bio": "India",
+      "imageUrl": ""
+    }
+  ]
 }
