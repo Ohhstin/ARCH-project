@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Project } from "@/lib/cms-data";
 import styles from "./ProjectOverlay.module.css";
 
@@ -12,73 +12,71 @@ const channels = [
   { name: "X", symbol: "𝕏", target: "https://twitter.com/intent/tweet?url=" },
 ] as const;
 
+// Must match the exit timings in ProjectOverlay.module.css.
+const EXIT_MS = 1100;
+
+/** Image with a grey placeholder behind it, so empty or missing URLs keep the layout. */
+function Figure({ src, alt, caption, priority }: { src?: string; alt: string; caption?: string; priority?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <figure className={styles.figure}>
+      <div className={styles.frame}>
+        {src && !failed && (
+          // eslint-disable-next-line @next/next/no-img-element -- CMS images have unknown sizes and hosts.
+          <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />
+        )}
+        <span className={styles.copyright} aria-hidden="true">©</span>
+        {caption && <figcaption>{caption}</figcaption>}
+      </div>
+    </figure>
+  );
+}
+
+/** Splits CMS text on blank lines into paragraphs. */
+const paragraphs = (text?: string) => (text ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+
 export default function ProjectOverlay({ project, onClose }: { project: Project; onClose?: () => void }) {
   const router = useRouter();
-  const rail = useRef<HTMLDivElement>(null);
-  const pointer = useRef<{ x: number; startScroll: number; dragged: boolean } | null>(null);
+  const embedded = Boolean(onClose);
+  const root = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+
   const images = [...new Set(project.images?.filter(src => src && src !== project.imageUrl))];
-  const ratio = project.imageWidth && project.imageHeight ? project.imageWidth / project.imageHeight : 16 / 9;
+  const body = paragraphs(project.description);
+  const studio = project.client || "END Design Labs";
   const facts = [
+    ["Location", project.location],
+    ["Year", project.year],
     ["Client", project.client],
     ["Typology", project.typology || project.projectType],
     ["Status", project.status],
-  ].filter(([, value]) => value);
+  ].filter(([, value]) => value) as [string, string][];
 
-  function movePanel(direction: number) {
-    const element = rail.current;
-    if (!element) return;
-    const vertical = getComputedStyle(element).flexDirection === "column";
-    const panels = Array.from(element.querySelectorAll<HTMLElement>("[data-panel]"));
-    const center = vertical ? window.innerHeight / 2 : element.getBoundingClientRect().left + element.clientWidth / 2;
-    const offsets = panels.map(panel => {
-      const bounds = panel.getBoundingClientRect();
-      return vertical ? bounds.top + bounds.height / 2 - center : bounds.left + bounds.width / 2 - center;
-    });
-    const next = direction > 0 ? offsets.findIndex(offset => offset > 2) : offsets.findLastIndex(offset => offset < -2);
-    if (next < 0) return;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
-    if (vertical) panels[next].scrollIntoView({ block: "center", behavior });
-    else element.scrollBy({ left: offsets[next], behavior });
-  }
+  const close = useCallback(() => {
+    if (closing) return;
+    const leave = () => (onClose ? onClose() : router.push("/"));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return leave();
+    setClosing(true);
+    window.setTimeout(leave, EXIT_MS);
+  }, [closing, onClose, router]);
 
   useEffect(() => {
-    const element = rail.current;
-    if (!element) return;
-    function wheel(event: WheelEvent) {
-      if (!element || event.ctrlKey || getComputedStyle(element).flexDirection === "column") return;
-      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientWidth : 1;
-      const delta = event.deltaY * scale;
-      const before = element.scrollLeft;
-      element.scrollLeft += delta;
-      if (before !== element.scrollLeft) event.preventDefault();
-    }
+    root.current?.focus({ preventScroll: true });
     function key(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
-      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input,select,textarea,[role='combobox']"))) return;
-      if (event.key === "Escape") {
-        if (onClose) onClose();
-        else router.push("/");
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-        event.preventDefault();
-        movePanel(event.key === "ArrowLeft" ? -1 : 1);
-      }
+      if (event.key === "Escape" && !event.defaultPrevented) close();
     }
-    element.addEventListener("wheel", wheel, { passive: false });
     document.addEventListener("keydown", key);
-    return () => {
-      element.removeEventListener("wheel", wheel);
-      document.removeEventListener("keydown", key);
-    };
-  }, [onClose, router]);
+    return () => document.removeEventListener("keydown", key);
+  }, [close]);
 
-  function advanceAtEdge(event: MouseEvent) {
-    const element = rail.current;
-    if (!element || getComputedStyle(element).flexDirection === "column" || (event.target as HTMLElement).closest("a,button")) return;
-    const x = event.clientX - element.getBoundingClientRect().left;
-    if (x < .22 * element.clientWidth) movePanel(-1);
-    else if (x > .78 * element.clientWidth) movePanel(1);
-  }
+  // Freeze the page behind the overlay; the overlay scrolls on its own.
+  useEffect(() => {
+    if (!embedded) return;
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => { html.style.overflow = previous; };
+  }, [embedded]);
 
   function resolveShare(event: MouseEvent<HTMLAnchorElement>, target: string) {
     const path = "/projects/" + encodeURIComponent(project.sourceSlug || project.id);
@@ -86,62 +84,68 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
   }
 
   return (
-    <article aria-label={project.title} className={styles.project} data-embedded={!!onClose}>
-      <div
-        ref={rail}
-        className={styles.rail}
-        style={{ "--ratio": ratio } as CSSProperties}
-        onClick={advanceAtEdge}
-        onClickCapture={event => {
-          if (pointer.current?.dragged) {
-            event.stopPropagation();
-            event.preventDefault();
-            pointer.current = null;
-          }
-        }}
-        onPointerDown={event => {
-          if (event.pointerType !== "mouse" || event.button !== 0) return;
-          pointer.current = { x: event.clientX, startScroll: event.currentTarget.scrollLeft, dragged: false };
-        }}
-        onPointerMove={event => {
-          const drag = pointer.current;
-          if (!drag || !event.buttons || event.pointerType !== "mouse" || getComputedStyle(event.currentTarget).flexDirection === "column") return;
-          const dx = event.clientX - drag.x;
-          if (Math.abs(dx) <= 5 && !drag.dragged) return;
-          drag.dragged = true;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          event.currentTarget.scrollLeft = drag.startScroll - dx;
-        }}
-        onPointerCancel={() => { pointer.current = null; }}
-      >
-        <div className={styles.firstPanel} data-panel>
-          <button type="button" className={styles.cover} onClick={onClose || (() => router.push("/"))} aria-label="Return to projects" />
-          <div className={styles.info}>
-            <span className={styles.icon} aria-hidden="true" />
-            <div className={styles.identity}>
-              <h1>{project.title}</h1>
-              <p className={styles.location}>{project.location}</p>
-            </div>
-            <div className={styles.facts}>
-              {project.year && <p className={styles.year}>{project.year}</p>}
-              <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-            </div>
-            <div className={styles.share}>
-              <p>Share</p>
-              <div>{channels.map(channel => <a
-                key={channel.name}
-                aria-label={`Share ${project.title} via ${channel.name}`}
-                href={channel.target}
-                target={channel.name === "Email" ? undefined : "_blank"}
-                rel="noopener noreferrer"
-                onClick={event => resolveShare(event, channel.target)}
-              >{channel.symbol}</a>)}</div>
-            </div>
-          </div>
+    <div
+      ref={root}
+      className={styles.layer}
+      data-embedded={embedded}
+      data-closing={closing}
+      role={embedded ? "dialog" : undefined}
+      aria-modal={embedded || undefined}
+      aria-label={project.title}
+      tabIndex={-1}
+    >
+      <button type="button" className={styles.close} onClick={close} aria-label="Close project">
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <article className={styles.article}>
+        <header className={styles.header}>
+          <p className={styles.kicker}>{project.typology || project.projectType || "Project"}</p>
+          <h1>{project.title}</h1>
+          {facts.length > 0 && (
+            <dl className={styles.facts}>
+              {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          )}
+        </header>
+
+        <div className={styles.hero}>
+          <Figure src={project.imageUrl} alt={project.title} priority />
         </div>
-        {project.description && <p className={styles.narrative} data-panel>{project.description}</p>}
-        {images.map((src, index) => <div key={src} role="img" aria-label={`${project.title}, view ${index + 2}`} className={styles.galleryImage} data-panel />)}
-      </div>
-    </article>
+
+        <section className={styles.section}>
+          <h2>{body.length ? "About the Project" : project.title}</h2>
+          {body.length
+            ? body.map((text, index) => <p key={index}>{text}</p>)
+            : <p className={styles.muted}>A description for this project is coming soon.</p>}
+        </section>
+
+        {images.length > 0 && (
+          <section className={styles.gallery} aria-label="Gallery">
+            {images.map((src, index) => (
+              <div key={src} className={styles.entry}>
+                <h3>{project.title} – View {index + 2} / {studio}</h3>
+                <Figure src={src} alt={`${project.title}, view ${index + 2}`} caption={`${project.title} / ${studio}. Image © ${studio}`} />
+              </div>
+            ))}
+          </section>
+        )}
+
+        <footer className={styles.footer}>
+          <div className={styles.share}>
+            <p>Share</p>
+            <div>{channels.map(channel => <a
+              key={channel.name}
+              aria-label={`Share ${project.title} via ${channel.name}`}
+              href={channel.target}
+              target={channel.name === "Email" ? undefined : "_blank"}
+              rel="noopener noreferrer"
+              onClick={event => resolveShare(event, channel.target)}
+            >{channel.symbol}</a>)}</div>
+          </div>
+          <button type="button" className={styles.back} onClick={close}>← Back to projects</button>
+        </footer>
+      </article>
+    </div>
   );
 }

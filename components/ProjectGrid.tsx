@@ -15,7 +15,6 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
   const pathname = usePathname();
   const activeSlug = pathname.startsWith("/projects/") ? decodeURIComponent(pathname.slice(10)) : null;
   const list = useRef<HTMLUListElement>(null);
-  const openingHeight = useRef(0);
   const lastOpened = useRef<string | null>(null);
   const discipline = search.get("discipline")?.toLowerCase();
   const type = search.get("type")?.toLowerCase();
@@ -88,23 +87,15 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       }
       return;
     }
-    const row = container.querySelector<HTMLElement>('[data-open="true"]');
-    if (!row) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (openingHeight.current && !reducedMotion && window.innerWidth >= 768) {
-      row.animate([{ height: openingHeight.current + "px" }, { height: row.offsetHeight + "px" }], {
-        duration: 780, easing: "cubic-bezier(.45,0,.55,1)"
-      });
-    }
-    const top = row.offsetTop - (window.innerWidth >= 1025 ? innerHeight * .12 - 60 : 38);
-    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? "instant" : "smooth" });
-    row.focus({ preventScroll: true });
+    // The open project renders as a fixed layer (ProjectOverlay), so the
+    // archive keeps its place underneath and is shown again on close.
   }, [activeSlug]);
+
+  const activeProject = activeSlug ? visible.find(project => getSlug(project) === activeSlug) : undefined;
 
   function openProject(event: MouseEvent<HTMLAnchorElement>, project: Project) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    openingHeight.current = event.currentTarget.offsetHeight;
     lastOpened.current = getSlug(project);
     window.history.pushState({ archiveProject: true }, "", event.currentTarget.href);
   }
@@ -114,16 +105,15 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       <ul className={styles.items} ref={list} data-expanded={Boolean(activeSlug)}>
         {visible.map(project => {
           const slug = getSlug(project);
-          const open = slug === activeSlug;
           const query = search.toString();
           const href = "/projects/" + encodeURIComponent(slug) + (query ? "?" + query : "");
-          return <li key={project.id} className={styles.item} data-slug={slug} data-open={open} tabIndex={open ? -1 : undefined}>
-            {open ? <ProjectOverlay project={project} onClose={() => window.history.back()} />
-              : <ProjectCard project={project} href={href} onOpen={event => openProject(event, project)} />}
+          return <li key={project.id} className={styles.item} data-slug={slug}>
+            <ProjectCard project={project} href={href} onOpen={event => openProject(event, project)} />
           </li>;
         })}
       </ul>
       {visible.length === 0 && <p className={styles.empty} role="status">No projects found.</p>}
+      {activeProject && <ProjectOverlay key={activeSlug} project={activeProject} onClose={() => window.history.back()} />}
     </section>
   );
 }

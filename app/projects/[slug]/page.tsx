@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
 import ProjectOverlay from "@/components/ProjectOverlay";
 import { getPortfolioProjects } from "@/lib/portfolio";
 import styles from "@/components/ProjectOverlay.module.css";
@@ -13,7 +12,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="studio-shell">
-      <Navbar />
+      {/* No site navbar: the dark project page has its own close button, like the archive overlay. */}
       <main className={styles.standalone}>
         <ProjectOverlay project={project} />
       </main>
