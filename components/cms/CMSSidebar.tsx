@@ -29,7 +29,7 @@ export default function CMSSidebar({
         <p className="font-mono text-[9px] uppercase tracking-[0.35em] text-white/25 mb-1">
           CMS
         </p>
-        <h1 className="font-mono text-base font-bold text-white">END Design Lab</h1>
+        <h1 className="font-mono text-base font-bold text-white">END Design Labs</h1>
       </div>
 
       {/* Nav */}

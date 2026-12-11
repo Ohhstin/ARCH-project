@@ -3,57 +3,94 @@
   "projects": [
     {
       "id": "1",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/terrace-pavilion.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Terrace Pavilion",
       "description": "A modern architectural space designed with minimalism in mind.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": true,
+      "projectType": "Civic",
+      "typology": "Culture",
+      "disciplines": [
+        "architecture",
+        "landscape"
+      ]
     },
     {
       "id": "2",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/brick-court-house.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Brick Court House",
       "description": "A bold residential project that redefines open-plan living.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": false,
+      "projectType": "Residential",
+      "typology": "Residential",
+      "disciplines": [
+        "architecture",
+        "interiors"
+      ]
     },
     {
       "id": "3",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/northlight-works.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Northlight Works",
       "description": "Commercial space with a focus on natural light and flow.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": true,
+      "projectType": "Workplace",
+      "typology": "Work",
+      "disciplines": [
+        "architecture",
+        "interiors"
+      ]
     },
     {
       "id": "4",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/common-ground.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Common Ground",
       "description": "Urban mixed-use development with sustainable materials.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": false,
+      "projectType": "Mixed-use",
+      "typology": "Mixed-use",
+      "disciplines": [
+        "architecture",
+        "planning"
+      ]
     },
     {
       "id": "5",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/palm-veranda.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Palm Veranda",
       "description": "Luxury villa with panoramic views and bespoke interiors.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": false,
+      "projectType": "Residential",
+      "typology": "Residential",
+      "disciplines": [
+        "architecture",
+        "interiors",
+        "landscape"
+      ]
     },
     {
       "id": "6",
-      "imageUrl": "",
+      "imageUrl": "/uploads/studies/courtyard-forum.webp",
       "iconUrl": "",
-      "title": "END Design",
+      "title": "Courtyard Forum",
       "description": "A cultural centre celebrating regional craft and architecture.",
       "location": "India, Kochi",
-      "featured": false
+      "featured": true,
+      "projectType": "Civic",
+      "typology": "Culture",
+      "disciplines": [
+        "architecture",
+        "landscape"
+      ]
     }
   ],
   "employees": [

@@ -1,17 +1,23 @@
+"use client";
+
+import styles from "./PublicFooter.module.css";
+
 export default function CTASection() {
   return (
-    <div className="bg-black text-white p-8 md:p-12 lg:p-24 flex flex-col items-start gap-8 mt-12 w-full flex-grow">
-      {/* Heading */}
-      <h3 className="font-mono text-3xl md:text-5xl leading-tight max-w-xl">
-        Let&apos;s talk<br />
-        about your<br />
-        next project
-      </h3>
-
-      {/* Button */}
-      <button className="bg-white text-black font-mono font-bold text-sm md:text-base px-6 py-4 hover:bg-gray-200 transition-colors mt-4 w-full md:w-auto min-h-[44px]">
-        Get Personal offer
-      </button>
-    </div>
+    <footer id="footer" className={styles.footer} tabIndex={-1} aria-label="Contact">
+      <div className={styles.groups}>
+        <details name="studio-contact">
+          <summary>Email</summary>
+          <div className={styles.entry}><span>New projects</span><a href="mailto:studio@enddesign.example">studio@enddesign.example</a></div>
+        </details>
+        <details name="studio-contact">
+          <summary>Office</summary>
+          <div className={styles.entry}><span>Kochi</span><address>END Design Labs<br />Kochi, India</address></div>
+        </details>
+      </div>
+      <button className={styles.top} type="button" onClick={() => window.scrollTo({
+        top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      })}>Back to top</button>
+    </footer>
   );
 }

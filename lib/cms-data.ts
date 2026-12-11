@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import type { ProjectType } from "./project-types";
 import fs from "fs";
 import path from "path";
 
@@ -12,6 +13,15 @@ export interface Project {
   description: string;
   location: string;
   featured: boolean;
+  projectType?: ProjectType;
+  sourceSlug?: string;
+  disciplines?: string[];
+  disciplineOrder?: Partial<Record<string, number>>;
+  imageWidth?: number;
+  imageHeight?: number;
+  client?: string;
+  status?: string;
+  typology?: string;
   year?: string;
   images?: string[];
 }
@@ -92,6 +102,8 @@ export async function ensureInit(): Promise<void> {
     )
   `;
 
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS project_type TEXT`;
+
   await sql`
     CREATE TABLE IF NOT EXISTS employees (
       id         TEXT PRIMARY KEY,
@@ -145,6 +157,7 @@ function rowToProject(row: any): Project {
     description: row.description,
     location: row.location,
     featured: row.featured,
+    projectType: row.project_type ?? undefined,
   };
 }
 
@@ -184,14 +197,15 @@ export async function upsertProject(p: Project): Promise<Project> {
   await ensureInit();
   const sql = getDb();
   const rows = await sql`
-    INSERT INTO projects (id, image_url, icon_url, title, description, location, featured)
-    VALUES (${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured})
+    INSERT INTO projects (id, image_url, icon_url, title, description, location, featured, project_type)
+    VALUES (${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured}, ${p.projectType ?? null})
     ON CONFLICT (id) DO UPDATE SET
       image_url   = EXCLUDED.image_url,
       icon_url    = EXCLUDED.icon_url,
       title       = EXCLUDED.title,
       description = EXCLUDED.description,
       location    = EXCLUDED.location,
+      project_type = EXCLUDED.project_type,
       featured    = EXCLUDED.featured
     RETURNING *
   `;

@@ -4,6 +4,8 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import type { Project } from "@/lib/cms-data";
 
+import { PROJECT_TYPES, getProjectType, type ProjectType } from "@/lib/project-types";
+
 type EditingProject = Omit<Project, "id"> & { id?: string };
 
 const EMPTY: EditingProject = {
@@ -14,6 +16,22 @@ const EMPTY: EditingProject = {
   iconUrl: "",
   featured: false,
 };
+
+function TypeField({ value, onChange }: { value?: ProjectType; onChange: (value?: ProjectType) => void }) {
+  return (
+    <label className="flex flex-col gap-1.5 font-mono text-xs text-white/70">
+      Project type
+      <select
+        className="rounded-lg border border-white/20 bg-neutral-900 px-3 py-2 text-sm text-white"
+        value={value ?? ""}
+        onChange={(event) => onChange(getProjectType(event.target.value))}
+      >
+        <option value="">Unspecified</option>
+        {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
+      </select>
+    </label>
+  );
+}
 
 function ImagePicker({
   label,
@@ -169,6 +187,7 @@ function ProjectRow({
             </div>
           </div>
 
+          <TypeField value={form.projectType} onChange={(projectType) => setForm({ ...form, projectType })} />
           <div className="flex flex-col gap-1.5">
             <label className="font-mono text-[10px] uppercase tracking-widest text-white/30">Description</label>
             <textarea
@@ -238,6 +257,7 @@ function AddProjectForm({ onAdd }: { onAdd: (p: Project) => void }) {
     fd.append("title", form.title);
     fd.append("description", form.description);
     fd.append("location", form.location);
+    fd.append("projectType", form.projectType ?? "");
     fd.append("featured", String(form.featured));
     if (imageFile) fd.append("imageFile", imageFile);
     if (iconFile) fd.append("iconFile", iconFile);
@@ -287,6 +307,7 @@ function AddProjectForm({ onAdd }: { onAdd: (p: Project) => void }) {
             </div>
           </div>
 
+          <TypeField value={form.projectType} onChange={(projectType) => setForm({ ...form, projectType })} />
           <div className="flex flex-col gap-1.5">
             <label className="font-mono text-[10px] uppercase tracking-widest text-white/30">Description</label>
             <textarea
@@ -342,6 +363,7 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
     fd.append("title", p.title);
     fd.append("description", p.description);
     fd.append("location", p.location);
+    fd.append("projectType", p.projectType ?? "");
     fd.append("featured", String(p.featured));
     if (imageFile) fd.append("imageFile", imageFile);
     if (iconFile) fd.append("iconFile", iconFile);

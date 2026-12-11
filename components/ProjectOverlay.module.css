@@ -1,0 +1,60 @@
+.standalone { padding: 96px 0 38px; background: white; min-height: 100vh; }
+.project { width: 100%; color: #000; background: #fff; font-family: inherit; }
+.rail {
+  --height: 76vh;
+  --cover-width: min(90vw, calc(var(--height) * var(--ratio)));
+  display: flex;
+  gap: 64px;
+  align-items: flex-start;
+  width: 100%;
+  padding-inline: max(200px, calc((100% - var(--cover-width)) / 2)) 5vw;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar { display: none; }
+.firstPanel { position: relative; width: var(--cover-width); flex: none; }
+.cover {
+  position: relative; display: block; cursor: pointer; width: 100%;
+  aspect-ratio: var(--ratio); border: 0; padding: 0; background: #ccc;
+}
+.info { position: absolute; inset: 0 calc(100% + 44px) 0 auto; width: clamp(145px, calc((100vw - var(--cover-width)) / 2 - 55px), 324px); display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.icon { width: 50px; height: 50px; background: #ccc; }
+.identity { margin-top: 24px; }
+.identity h1 { font: inherit; font-size: 18px; line-height: 20px; margin: 0; font-weight: 400; }
+.location, .year { margin: 6px 0 0; color: #767676; font-size: 15px; line-height: 1.2; text-transform: uppercase; }
+.facts { margin-top: 40px; text-transform: uppercase; }
+.facts dl { margin: 0; }
+.facts dt { font-size: 12px; color: #767676; margin-top: 16px; }
+.facts dd { max-width: 180px; margin: 0; font-size: 14px; line-height: 1.1; }
+.share { margin-top: auto; }
+.share p { text-transform: uppercase; font-size: 11px; color: #767676; }
+.share > div { display: flex; gap: 4px; margin-top: 4px; }
+.share a { display: grid; width: 16px; height: 16px; place-items: center; background: black; color: white; font: bold 12px/1 Arial, sans-serif; text-decoration: none; }
+.narrative { width: 290px; max-height: var(--height); overflow: auto; flex: none; white-space: pre-line; font-size: 14px; line-height: 1.25; }
+.galleryImage { height: var(--height); width: var(--cover-width); flex: none; background: #ccc; }
+.project :focus-visible { outline: 2px solid #000; outline-offset: -2px; }
+@media (min-width: 1280px) and (min-height: 900px) {
+  .identity h1 { font-size: 22px; line-height: 24px; }
+  .location { margin-top: 10px; font-size: 18px; }
+}
+@media (max-width: 1023px) {
+  .standalone { padding: 76px 0 26px; }
+  .rail { flex-direction: column; padding-inline: 5vw; gap: 5vw; overflow: visible; }
+  .firstPanel, .narrative, .galleryImage { width: 100%; max-width: 100%; }
+  .info { position: static; width: 100%; text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; padding-top: 14px; }
+  .icon { width: 30px; height: 30px; }
+  .identity { align-self: start; margin: 0; }
+  .identity h1 { font-size: 15px; line-height: 15px; }
+  .location { font-size: 11px; margin-top: 0; }
+  .facts { grid-column: 1/-1; margin-top: 14px; }
+  .facts dt, .facts dd { font-size: 10px; }
+  .year { font-size: 11px; }
+  .share { display: none; }
+  .narrative { max-height: none; font-size: 13px; line-height: 16px; }
+  .galleryImage { height: auto; aspect-ratio: var(--ratio); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project[data-embedded="true"] .rail > :not(.firstPanel) { animation: panelIn .4s ease-out both; }
+  @keyframes panelIn { from { opacity: 0; transform: translateX(18px); } }
+}

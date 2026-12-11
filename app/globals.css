@@ -5,40 +5,13 @@
   --font-mono: var(--font-roboto);
 }
 
-body {
-  font-family: var(--font-roboto), 'Roboto', Arial, Helvetica, sans-serif;
+@font-face {
+  font-family: Everett;
+  src: url("/fonts/everett-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
 }
-
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root) {
-  animation: pageFadeOut 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
-}
-
-::view-transition-new(root) {
-  animation: pageFadeIn 320ms cubic-bezier(0, 0, 0.2, 1) forwards;
-}
-
-@keyframes pageFadeOut {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+body { font-family: var(--font-roboto), Arial, sans-serif; }
+.studio-shell { min-height: 100svh; background: white; color: black; font-family: Everett, Arial, sans-serif; }
+.studio-shell :focus-visible { outline: 1px solid #111; outline-offset: 3px; }

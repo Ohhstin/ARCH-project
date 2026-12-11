@@ -20,8 +20,8 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "EndDesign Lab",
-  description: "Portfolio website for EndDesign Lab",
+  title: "END Design Labs",
+  description: "Portfolio website for END Design Labs",
 };
 
 import PageTransition from "@/components/PageTransition";

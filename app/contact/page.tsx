@@ -1,13 +1,17 @@
 import Navbar from "@/components/Navbar";
+import CTASection from "@/components/CTASection";
+import styles from "../about/StudioPages.module.css";
 
 export default function ContactPage() {
   return (
-    <>
-      <Navbar />
-      <main className="flex-1 px-4 md:px-8 py-12 flex flex-col items-center justify-center">
-        <h1 className="font-mono text-3xl font-bold">Contact</h1>
-        <p className="mt-4 font-sans text-gray-600">This is the contact page placeholder.</p>
+    <div className="studio-shell">
+      <Navbar active="/contact" />
+      <main className={styles.intro}>
+        <h1 className={styles.title}>Contact</h1>
+        <p>END Design Labs<br />Kochi, India</p>
+        <a href="mailto:studio@enddesign.example">studio@enddesign.example</a>
       </main>
-    </>
+      <CTASection />
+    </div>
   );
 }

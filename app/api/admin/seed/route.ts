@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { setHeroImage, upsertProject, upsertEmployee } from "@/lib/cms-data";
+import type { CmsData } from "@/lib/cms-data";
 import cmsJson from "@/data/cms-data.json";
 
 function isAuthenticated(req: NextRequest) {
@@ -14,16 +15,7 @@ function isAuthenticated(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!isAuthenticated(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const data = cmsJson as {
-    heroImage: string;
-    projects: {
-      id: string; imageUrl: string; iconUrl: string;
-      title: string; description: string; location: string; featured: boolean;
-    }[];
-    employees: {
-      id: string; name: string; role: string; bio: string; imageUrl: string;
-    }[];
-  };
+  const data = cmsJson as CmsData;
 
   if (data.heroImage) await setHeroImage(data.heroImage);
 

@@ -1,30 +1,40 @@
 import Navbar from "@/components/Navbar";
 import CTASection from "@/components/CTASection";
-import TeamCarousel from "@/components/TeamCarousel";
 import { getEmployees } from "@/lib/cms-data";
+import styles from "../about/StudioPages.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServicePage() {
   const employees = await getEmployees();
-
   return (
-    <>
-      <Navbar />
-
-      <main className="flex-1 flex flex-col">
-        {/* ── 1. Team Section in Black Container ── */}
-        <TeamCarousel employees={employees} />
-
-        {/* ── 2. Experts Section Below Black Container ── */}
-        <section className="w-full px-4 md:px-8 py-16 md:py-24">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-black leading-[1.1]">
-            Our <span className="italic font-normal">Experts</span> are like No Other
-          </h1>
-        </section>
+    <div className="studio-shell">
+      <Navbar active="/people" />
+      <main className={styles.people}>
+        <h1 className={styles.title}>People</h1>
+        {employees.length > 0 && <>
+          <nav className={styles.groupNav} aria-label="People groups"><a href="#kochi" aria-current="location">Kochi</a></nav>
+          <section id="kochi" className={styles.team}>
+            <h2>Kochi</h2>
+            {employees.map(person => {
+              const role = person.role.replace(/^\d+\.\s*/, "");
+              const named = Boolean(person.name && person.name !== "Name of the person");
+              return (
+                <div key={person.id} className={styles.person}>
+                  <details>
+                    <summary><span className={styles.personName}><span className={styles.plus} aria-hidden="true">+</span>
+                      {named ? person.name : role.toLowerCase()}</span>{named && <span className={styles.role}>{role}</span>}</summary>
+                    <div className={styles.inlinePortrait} aria-hidden="true" />
+                    <p>{person.bio || role}</p>
+                  </details>
+                  <div className={styles.portrait} aria-hidden="true" />
+                </div>
+              );
+            })}
+          </section>
+        </>}
       </main>
-
       <CTASection />
-    </>
+    </div>
   );
 }

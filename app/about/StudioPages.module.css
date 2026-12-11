@@ -1,0 +1,76 @@
+.about, .people, .intro { --side: 28px; color: black; background: white; font-size: 16px; line-height: 21px; }
+.intro { padding: 64px var(--side) 0; }
+.title { font-size: 55px; font-weight: 400; line-height: 1.14; letter-spacing: normal; margin-bottom: 20px; text-transform: uppercase; }
+.columns { display: grid; gap: 24px; max-width: 1440px; white-space: pre-line; }
+.banner { display: block; width: 100%; aspect-ratio: 16 / 8; background: #ddd; margin-top: 60px; }
+.discipline { margin-top: 60px; }
+.sectionHead { margin-inline: var(--side); }
+.sectionHead h2 { font-size: 35px; line-height: 1.14; text-transform: uppercase; margin-bottom: 34px; }
+.sectionHead .columns { max-width: 965px; margin-bottom: 50px; }
+.track { display: flex; gap: 18px; overflow-x: auto; padding-inline: var(--side); overscroll-behavior-x: contain; scrollbar-width: none; cursor: grab; }
+.track::-webkit-scrollbar { display: none; }
+.track:active { cursor: grabbing; }
+.study { flex: 0 0 min(300px,calc(100vw - 56px)); }
+.study button { width: 100%; text-align: left; cursor: inherit; }
+.studyImage { display: block; width: 100%; aspect-ratio: 10 / 7; background: #ddd; }
+.studyName { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; text-transform: uppercase; cursor: pointer; }
+.studyName::before { content: ""; background: black; width: 8px; height: 8px; }
+.plus { display: inline-block; transition: transform 150ms ease; }
+.study button[aria-expanded=true] .plus, .person details[open] .plus { transform: rotate(45deg); }
+.reveal { display: grid; grid-template-rows: 0fr; transform: translateY(20px); opacity: 0; transition: grid-template-rows 220ms, opacity 180ms, transform 220ms; }
+.reveal[data-open=true] { grid-template-rows: 1fr; transform: translateY(0); opacity: 1; }
+.reveal > div { overflow: hidden; }
+.reveal p { margin-top: 12px; font-size: 13px; line-height: 16px; white-space: pre-line; }
+.people { margin-inline: auto; width: 100%; padding: 64px var(--side) 0; }
+.people .title { margin-left: -6px; }
+.groupNav { display: none; }
+.team { scroll-margin-top: 40vh; margin-bottom: 70px; }
+.team h2 { font-size: 12px; line-height: 16px; color: #9e9e9e; text-transform: uppercase; margin-bottom: 16px; }
+.person summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 6px; list-style: none; }
+.person summary { cursor: pointer; }
+.person summary::-webkit-details-marker { display: none; }
+.person .plus { font-size: 12px; color: #767676; margin-right: 4px; vertical-align: 2px; }
+.personName { transform-origin: left; transition: transform 500ms ease-out; }
+.role { color: #9e9e9e; font-size: 12px; text-align: right; text-transform: uppercase; line-height: 16px; }
+.person p { margin: 16px 0 48px; font-size: 14px; line-height: 20px; white-space: pre-line; }
+.portrait { display: none; }
+.inlinePortrait { height: 280px; width: min(100%, 210px); background: #ddd; }
+@media (min-width: 768px) {
+  .about, .people, .intro { --side: 70px; }
+  .intro { padding-top: 120px; }
+  .title { margin-bottom: 60px; }
+  .people { padding-top: 80px; }
+}
+@media (min-width: 1025px) {
+  .about, .intro { --side: 100px; }
+  .title { font-size: 70px; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 85px; }
+  .discipline { margin-top: 80px; }
+  .sectionHead h2 { margin-bottom: 50px; }
+  .sectionHead .columns { margin-bottom: 70px; }
+  .track { gap: 26px; }
+  .study { flex-basis: 420px; }
+  .people { max-width: 64%; padding: 120px 100px 0; }
+  .team { margin-bottom: 96px; }
+  .groupNav { display: flex; flex-direction: column; gap: 5px; position: fixed; top: 50%; left: 0; z-index: 3; transform: translateY(-50%); }
+  .groupNav a { color: #898989; font-size: 12px; line-height: 16px; padding: 4px 10px 4px 30px; text-transform: uppercase; }
+  .groupNav a[aria-current], .groupNav a:hover { color: black; }
+  .groupNav a[aria-current]::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin: 0 5px 2px -10px; }
+  .person:hover .portrait, .person:focus-within .portrait { display: block; position: fixed; right: 20px; top: min(332px,35vh); max-width: min(25vw,390px); max-height: 55vh; width: min(25vw,390px); aspect-ratio: 3 / 4; background: #ddd; pointer-events: none; animation: appear 280ms ease-in-out 180ms backwards; }
+  .inlinePortrait { display: none; }
+  .personName { position: relative; z-index: 1; background: white; }
+  .person:hover .personName, .person:focus-within .personName { transform: scale(1.55); }
+}
+@media (min-width: 1440px) {
+  .about, .intro { --side: 130px; }
+  .title { font-size: 100px; }
+  .people { max-width: 60%; }
+  .groupNav a { padding-left: 40px; }
+  .banner { margin-top: 120px; }
+  .study { flex-basis: 500px; }
+}
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .person details[open] p { animation: appear 300ms ease-out; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .plus, .personName, .portrait { transition: none; animation: none; }
+}

@@ -1,81 +1,102 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import SectionBadge from "./SectionBadge";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import styles from "./Navigation.module.css";
 
-const navLinks = [
-  { name: "About", path: "/about" },
-  { name: "Portfolio", path: "/" },
-  { name: "Service", path: "/service" },
-  { name: "Contact", path: "/contact" },
-];
+const sections = [
+  ["Projects", "/"], ["News", "/news"], ["About", "/about"], ["Sustainability", "/sustainability"],
+  ["People", "/people"], ["Careers", "/careers"], ["Contact", "#footer"],
+] as const;
+const disciplines: Record<string, string[]> = {
+  Architecture: ["Culture", "Education", "Work", "Hospitality", "Residential", "Infrastructure", "Space", "Sports", "Health"],
+  Interiors: [], Landscape: [], Planning: [],
+  Products: ["Lighting", "Furniture", "Consumer Products", "Mobility", "Installations"],
+};
+const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
 
-export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+function Navigation({ archive = false }: { archive?: boolean }) {
   const pathname = usePathname();
+  const search = useSearchParams();
+  const router = useRouter();
+  const [panel, setPanel] = useState<"menu" | "filters" | null>(null);
+  const [expanded, setExpanded] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [hint, setHint] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const showFilters = archive && pathname === "/";
+  const current = search.get("discipline") || "";
+  const type = search.get("type") || "";
+  const query = search.get("q") || "";
 
-  return (
-    <div className="flex justify-between items-center px-4 py-8 md:px-8">
-      {/* Left: Brand / Title */}
-      <SectionBadge title="END Design" />
+  useEffect(() => {
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setPanel(null); setExpanded(""); setSearching(false); input.current?.blur();
+      }
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, []);
+  useEffect(() => {
+    if (!showFilters || searching || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setHint(value => (value + 1) % hints.length), 2500);
+    return () => window.clearInterval(timer);
+  }, [showFilters, searching]);
 
-      {/* Right: Desktop Nav */}
-      <nav className="hidden md:flex gap-8">
-        {navLinks.map((link) => (
-          <Link
-            key={link.name}
-            href={link.path}
-            className={`font-sans text-xs uppercase tracking-widest font-semibold hover:opacity-70 transition-opacity ${
-              pathname === link.path ? "underline underline-offset-4" : ""
-            }`}
-          >
-            {link.name}
-          </Link>
-        ))}
-      </nav>
-
-      {/* Mobile Hamburger Button */}
-      <button
-        className="md:hidden flex flex-col justify-center items-center gap-1.5 z-50 p-2"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-label="Toggle menu"
-      >
-        <span
-          className={`block w-6 h-0.5 bg-black transition-transform duration-300 ${
-            isOpen ? "rotate-45 translate-y-2" : ""
-          }`}
-        />
-        <span
-          className={`block w-6 h-0.5 bg-black transition-opacity duration-300 ${
-            isOpen ? "opacity-0" : "opacity-100"
-          }`}
-        />
-        <span
-          className={`block w-6 h-0.5 bg-black transition-transform duration-300 ${
-            isOpen ? "-rotate-45 -translate-y-2" : ""
-          }`}
-        />
+  function update(discipline: string, subtype: string, term: string, replace = false) {
+    const params = new URLSearchParams();
+    if (discipline) params.set("discipline", discipline.toLowerCase());
+    if (subtype) params.set("type", subtype);
+    if (term) params.set("q", term);
+    const url = params.size ? "/?" + params : "/";
+    if (pathname !== "/") router.push(url);
+    else if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function choose(discipline: string, subtype = "") {
+    update(discipline.toLowerCase() === current && !subtype && !type ? "" : discipline, subtype, "");
+    setPanel(null); setExpanded("");
+  }
+  return <header className={styles.header}>
+    {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
+    <button className={styles.toggle} aria-label="END Design Labs main menu" aria-expanded={panel === "menu"} aria-controls="studio-menu"
+      onClick={() => setPanel(panel === "menu" ? null : "menu")}>END Design Labs</button>
+    <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
+      {sections.map(([label, href]) => <Link key={label} href={href === "#footer" && pathname.startsWith("/projects/") ? "/contact" : href}
+        onClick={() => setPanel(null)}>{label}</Link>)}
+    </nav>
+    {showFilters && <>
+      <button aria-label="Project filters" aria-expanded={panel === "filters"} className={styles.mobileToggle} onClick={() => setPanel(panel === "filters" ? null : "filters")}>
+        {panel === "filters" ? "−" : <span className={styles.funnel} />}
       </button>
-
-      {/* Mobile Menu Dropdown */}
-      {isOpen && (
-        <div className="absolute top-24 left-4 right-4 bg-white shadow-xl border border-gray-100 rounded-lg p-6 flex flex-col gap-6 md:hidden z-40">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.path}
-              onClick={() => setIsOpen(false)}
-              className={`font-sans text-sm uppercase tracking-widest font-semibold ${
-                pathname === link.path ? "underline underline-offset-4" : ""
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
+      <div className={styles.filters} data-open={panel === "filters"} onMouseLeave={() => { if (!panel) setExpanded(""); }}>
+        <div className={styles.disciplines}>
+          {Object.entries(disciplines).map(([name, types]) => <div key={name} className={styles.group}>
+            <button className={styles.discipline} data-current={current === name.toLowerCase()} onFocus={() => { if (!panel) setExpanded(name); }}
+              onMouseEnter={() => { if (!panel) setExpanded(name); }}
+              onClick={() => panel === "filters" && types.length ? setExpanded(expanded === name ? "" : name) : choose(name)}>
+              <span className={styles.sign} aria-hidden="true">{expanded === name ? "−" : "+"}</span>{name}
+            </button>
+            {expanded === name && types.length > 0 && <div className={styles.subtypes}>
+              <button className={styles.all} onClick={() => choose(name)}>View all</button>
+              {types.map(t => <button key={t} aria-pressed={type === t} onClick={() => choose(name,t)}>{t}</button>)}
+            </div>}
+          </div>)}
         </div>
-      )}
-    </div>
-  );
+        <label className={styles.search}>
+          <span aria-hidden="true" className={styles.lens}/>
+          <input ref={input} type="search" value={query} aria-label="Search projects" placeholder={searching ? "Search" : hints[hint]}
+            onFocus={() => {setSearching(true); setExpanded("");}} onBlur={() => setSearching(false)}
+            onChange={event => update(current,type,event.target.value,true)}
+            onKeyDown={event => { if (event.key === "Enter") {setPanel(null); input.current?.blur();} }} />
+        </label>
+      </div>
+    </>}
+  </header>;
+}
+export default function Navbar({ archive = false }: { archive?: boolean; active?: string }) {
+  return <Suspense><Navigation archive={archive} /></Suspense>;
 }

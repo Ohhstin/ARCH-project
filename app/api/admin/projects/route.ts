@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getProjectType } from "@/lib/project-types";
 import { put } from "@vercel/blob";
 import { randomUUID } from "crypto";
 import { getProjects, upsertProject } from "@/lib/cms-data";
@@ -26,6 +27,11 @@ export async function POST(req: NextRequest) {
   const title = (formData.get("title") as string) || "Untitled";
   const description = (formData.get("description") as string) || "";
   const location = (formData.get("location") as string) || "";
+  const typeValue = formData.get("projectType");
+  const projectType = getProjectType(typeValue);
+  if (typeValue && !projectType) {
+    return NextResponse.json({ error: "Unknown project type" }, { status: 400 });
+  }
   const featured = formData.get("featured") === "true";
   const imageFile = formData.get("imageFile") as File | null;
   const iconFile = formData.get("iconFile") as File | null;
@@ -43,6 +49,7 @@ export async function POST(req: NextRequest) {
     description,
     location,
     featured,
+    projectType,
   });
 
   return NextResponse.json({ project: newProject }, { status: 201 });

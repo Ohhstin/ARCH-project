@@ -74,7 +74,7 @@ export default function SplashScreen() {
             willChange: "transform",
           }}
         >
-          END Design
+          END Design Labs
         </span>
 
         {/* DIVIDER */}

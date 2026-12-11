@@ -1,0 +1,22 @@
+.page { --inset: 28px; padding: 58px 0 40px; }
+.page h1 { margin:0 var(--inset) 28px; font-size:55px; font-weight:400; text-transform:uppercase; line-height:1.14; }
+.news,.study {margin:40px var(--inset) 0;}
+.figure {display:block;aspect-ratio:16/9;background:#d9d9d9;}
+.copy {font-size:14px;line-height:1.4;}
+.copy h2,.offices h2 {font-weight:400;text-transform:uppercase;font-size:14px;margin:18px 0 14px;}
+.copy p,.copy a {color:#767676;}
+.copy a {display:inline-block;margin-top:16px;font-size:12px;text-transform:uppercase;}
+.copy a:hover {color:#000;}
+.offices,.jobs {margin:50px var(--inset);}
+.offices .figure {max-width:500px;aspect-ratio:506/350;}
+.jobs h2 {font-size:42px;text-transform:uppercase;line-height:1.14;}
+.jobs p {font-size:14px;border-block:1px solid #c4c4c4;padding:14px 0;margin:26px 0;}
+@media(min-width:768px) { .page {--inset:70px;padding-top:80px;} }
+@media(min-width:1024px) {
+ .page {--inset:100px;padding-top:120px;}
+ .page h1 {font-size:70px;margin-bottom:60px;transform:translateX(-6px);}
+ .news {display:grid;grid-template-columns:minmax(400px,1.35fr) minmax(250px,1fr);align-items:start;gap:20px;margin-inline:18vw 12vw;}
+ .news h2 {margin-top:0;}
+ .study {max-width:min(660px,55vw);margin-inline:auto;}
+}
+@media(min-width:1280px) { .page {--inset:130px;} .page h1 {font-size:100px;} }

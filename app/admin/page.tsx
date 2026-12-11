@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
             Content Management
           </p>
           <h1 className="font-mono text-2xl font-bold text-white tracking-tight">
-            END Design Lab
+            END Design Labs
           </h1>
         </div>
 
@@ -90,7 +90,7 @@ export default function AdminLoginPage() {
         </div>
 
         <p className="text-center font-mono text-[10px] text-white/20 mt-6 uppercase tracking-widest">
-          END Design Lab © {new Date().getFullYear()}
+          END Design Labs © {new Date().getFullYear()}
         </p>
       </div>
     </div>
