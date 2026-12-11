@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import type { ProjectType } from "./project-types";
+import { getProjectType, type ProjectType } from "./project-types";
+import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 
@@ -57,11 +58,11 @@ function getLocalData(): CmsData {
 }
 
 function saveLocalData(data: CmsData): void {
-  try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Failed to write local cms-data.json:", err);
-  }
+  // Write to a temp file, then rename, so a crash never leaves half a file.
+  // Errors propagate so the CMS can tell the editor the save failed.
+  const tmp = `${DATA_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", "utf-8");
+  fs.renameSync(tmp, DATA_FILE);
 }
 
 // ─── Neon client ──────────────────────────────────────────────────────────────
@@ -103,6 +104,18 @@ export async function ensureInit(): Promise<void> {
   `;
 
   await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS project_type TEXT`;
+  // Fields the public site reads that older databases did not store.
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS source_slug TEXT`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS client TEXT`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS status TEXT`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS typology TEXT`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS year TEXT`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS disciplines JSONB`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS discipline_order JSONB`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS images JSONB`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_width INTEGER`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_height INTEGER`;
+  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
 
   await sql`
     CREATE TABLE IF NOT EXISTS employees (
@@ -115,7 +128,112 @@ export async function ensureInit(): Promise<void> {
     )
   `;
 
+  await sql`ALTER TABLE employees ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
+
   _initDone = true;
+}
+
+// ─── Input clean-up (shared by the JSON file and the database) ───────────────
+
+const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+function textList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return [...new Set(v.map(text).filter(Boolean))];
+}
+
+function positiveInt(v: unknown): number | undefined {
+  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : undefined;
+}
+
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Drop keys whose value is undefined, "" or [] so stored records stay tidy. */
+function compact<T extends object>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)),
+  ) as Partial<T>;
+}
+
+/** Coerce untrusted input into a clean, de-duplicated project list. */
+export function normalizeProjects(input: unknown): Project[] {
+  const list = Array.isArray(input) ? input : [];
+  const ids = new Set<string>();
+  const slugs = new Set<string>();
+
+  return list
+    .filter((raw): raw is Record<string, unknown> => Boolean(raw) && typeof raw === "object")
+    .map((raw) => {
+      let id = text(raw.id);
+      if (!id || ids.has(id)) id = randomUUID();
+      ids.add(id);
+
+      let slug = slugify(text(raw.sourceSlug));
+      if (slug) {
+        const base = slug;
+        for (let n = 2; slugs.has(slug); n++) slug = `${base}-${n}`;
+        slugs.add(slug);
+      }
+
+      const order: Record<string, number> = {};
+      if (raw.disciplineOrder && typeof raw.disciplineOrder === "object") {
+        for (const [k, v] of Object.entries(raw.disciplineOrder as Record<string, unknown>)) {
+          if (typeof v === "number" && Number.isFinite(v)) order[k.toLowerCase()] = v;
+        }
+      }
+
+      const imageUrl = text(raw.imageUrl);
+      const project: Project = {
+        id,
+        imageUrl,
+        iconUrl: text(raw.iconUrl),
+        title: text(raw.title) || "Untitled",
+        description: text(raw.description),
+        location: text(raw.location),
+        featured: raw.featured === true,
+        ...compact({
+          projectType: getProjectType(raw.projectType),
+          sourceSlug: slug || undefined,
+          disciplines: textList(raw.disciplines).map((d) => d.toLowerCase()),
+          disciplineOrder: Object.keys(order).length ? order : undefined,
+          imageWidth: imageUrl ? positiveInt(raw.imageWidth) : undefined,
+          imageHeight: imageUrl ? positiveInt(raw.imageHeight) : undefined,
+          client: text(raw.client),
+          status: text(raw.status),
+          typology: text(raw.typology),
+          year: text(raw.year),
+          images: textList(raw.images),
+        }),
+      };
+      return project;
+    });
+}
+
+/** Coerce untrusted input into a clean team list. */
+export function normalizeEmployees(input: unknown): Employee[] {
+  const list = Array.isArray(input) ? input : [];
+  const ids = new Set<string>();
+  return list
+    .filter((raw): raw is Record<string, unknown> => Boolean(raw) && typeof raw === "object")
+    .map((raw) => {
+      let id = text(raw.id);
+      if (!id || ids.has(id)) id = randomUUID();
+      ids.add(id);
+      return {
+        id,
+        name: text(raw.name),
+        role: text(raw.role),
+        bio: text(raw.bio),
+        imageUrl: text(raw.imageUrl),
+      };
+    });
 }
 
 // ─── Hero image ───────────────────────────────────────────────────────────────
@@ -157,8 +275,60 @@ function rowToProject(row: any): Project {
     description: row.description,
     location: row.location,
     featured: row.featured,
-    projectType: row.project_type ?? undefined,
+    ...compact({
+      projectType: row.project_type,
+      sourceSlug: row.source_slug,
+      client: row.client,
+      status: row.status,
+      typology: row.typology,
+      year: row.year,
+      disciplines: row.disciplines,
+      disciplineOrder: row.discipline_order,
+      images: row.images,
+      imageWidth: row.image_width,
+      imageHeight: row.image_height,
+    }),
   };
+}
+
+const json = (v: unknown) => (v === undefined ? null : JSON.stringify(v));
+
+type Sql = ReturnType<typeof getDb>;
+
+function projectUpsert(sql: Sql, p: Project, sortOrder: number | null) {
+  return sql`
+    INSERT INTO projects (
+      id, image_url, icon_url, title, description, location, featured, project_type,
+      source_slug, client, status, typology, year, disciplines, discipline_order, images,
+      image_width, image_height, sort_order
+    )
+    VALUES (
+      ${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured}, ${p.projectType ?? null},
+      ${p.sourceSlug ?? null}, ${p.client ?? null}, ${p.status ?? null}, ${p.typology ?? null}, ${p.year ?? null},
+      ${json(p.disciplines)}::jsonb, ${json(p.disciplineOrder)}::jsonb, ${json(p.images)}::jsonb,
+      ${p.imageWidth ?? null}, ${p.imageHeight ?? null}, ${sortOrder}
+    )
+    ON CONFLICT (id) DO UPDATE SET
+      image_url        = EXCLUDED.image_url,
+      icon_url         = EXCLUDED.icon_url,
+      title            = EXCLUDED.title,
+      description      = EXCLUDED.description,
+      location         = EXCLUDED.location,
+      featured         = EXCLUDED.featured,
+      project_type     = EXCLUDED.project_type,
+      source_slug      = EXCLUDED.source_slug,
+      client           = EXCLUDED.client,
+      status           = EXCLUDED.status,
+      typology         = EXCLUDED.typology,
+      year             = EXCLUDED.year,
+      disciplines      = EXCLUDED.disciplines,
+      discipline_order = EXCLUDED.discipline_order,
+      images           = EXCLUDED.images,
+      image_width      = EXCLUDED.image_width,
+      image_height     = EXCLUDED.image_height,
+      sort_order       = COALESCE(EXCLUDED.sort_order, projects.sort_order)
+    RETURNING *
+  `;
 }
 
 export async function getProjects(): Promise<Project[]> {
@@ -167,7 +337,7 @@ export async function getProjects(): Promise<Project[]> {
   }
   await ensureInit();
   const sql = getDb();
-  const rows = await sql`SELECT * FROM projects ORDER BY created_at ASC`;
+  const rows = await sql`SELECT * FROM projects ORDER BY sort_order ASC NULLS LAST, created_at ASC`;
   return rows.map(rowToProject);
 }
 
@@ -195,20 +365,7 @@ export async function upsertProject(p: Project): Promise<Project> {
     return p;
   }
   await ensureInit();
-  const sql = getDb();
-  const rows = await sql`
-    INSERT INTO projects (id, image_url, icon_url, title, description, location, featured, project_type)
-    VALUES (${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured}, ${p.projectType ?? null})
-    ON CONFLICT (id) DO UPDATE SET
-      image_url   = EXCLUDED.image_url,
-      icon_url    = EXCLUDED.icon_url,
-      title       = EXCLUDED.title,
-      description = EXCLUDED.description,
-      location    = EXCLUDED.location,
-      project_type = EXCLUDED.project_type,
-      featured    = EXCLUDED.featured
-    RETURNING *
-  `;
+  const rows = await projectUpsert(getDb(), p, null);
   return rowToProject(rows[0]);
 }
 
@@ -224,6 +381,28 @@ export async function deleteProject(id: string): Promise<void> {
   await sql`DELETE FROM projects WHERE id = ${id}`;
 }
 
+/**
+ * Replace the whole project list in one transaction: list order becomes
+ * site order, and projects missing from the list are deleted.
+ */
+export async function saveProjects(input: unknown): Promise<Project[]> {
+  const projects = normalizeProjects(input);
+  if (!hasDb()) {
+    const data = getLocalData();
+    data.projects = projects;
+    saveLocalData(data);
+    return projects;
+  }
+  await ensureInit();
+  const sql = getDb();
+  const ids = projects.map((p) => p.id);
+  await sql.transaction([
+    sql`DELETE FROM projects WHERE NOT (id = ANY(${ids}::text[]))`,
+    ...projects.map((p, i) => projectUpsert(sql, p, i)),
+  ]);
+  return getProjects();
+}
+
 // ─── Employees ────────────────────────────────────────────────────────────────
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -237,13 +416,27 @@ function rowToEmployee(row: any): Employee {
   };
 }
 
+function employeeUpsert(sql: Sql, e: Employee, sortOrder: number | null) {
+  return sql`
+    INSERT INTO employees (id, name, role, bio, image_url, sort_order)
+    VALUES (${e.id}, ${e.name}, ${e.role}, ${e.bio}, ${e.imageUrl}, ${sortOrder})
+    ON CONFLICT (id) DO UPDATE SET
+      name       = EXCLUDED.name,
+      role       = EXCLUDED.role,
+      bio        = EXCLUDED.bio,
+      image_url  = EXCLUDED.image_url,
+      sort_order = COALESCE(EXCLUDED.sort_order, employees.sort_order)
+    RETURNING *
+  `;
+}
+
 export async function getEmployees(): Promise<Employee[]> {
   if (!hasDb()) {
     return getLocalData().employees ?? [];
   }
   await ensureInit();
   const sql = getDb();
-  const rows = await sql`SELECT * FROM employees ORDER BY created_at ASC`;
+  const rows = await sql`SELECT * FROM employees ORDER BY sort_order ASC NULLS LAST, created_at ASC`;
   return rows.map(rowToEmployee);
 }
 
@@ -260,17 +453,7 @@ export async function upsertEmployee(e: Employee): Promise<Employee> {
     return e;
   }
   await ensureInit();
-  const sql = getDb();
-  const rows = await sql`
-    INSERT INTO employees (id, name, role, bio, image_url)
-    VALUES (${e.id}, ${e.name}, ${e.role}, ${e.bio}, ${e.imageUrl})
-    ON CONFLICT (id) DO UPDATE SET
-      name      = EXCLUDED.name,
-      role      = EXCLUDED.role,
-      bio       = EXCLUDED.bio,
-      image_url = EXCLUDED.image_url
-    RETURNING *
-  `;
+  const rows = await employeeUpsert(getDb(), e, null);
   return rowToEmployee(rows[0]);
 }
 
@@ -284,6 +467,25 @@ export async function deleteEmployee(id: string): Promise<void> {
   await ensureInit();
   const sql = getDb();
   await sql`DELETE FROM employees WHERE id = ${id}`;
+}
+
+/** Replace the whole team list in one transaction; list order becomes site order. */
+export async function saveEmployees(input: unknown): Promise<Employee[]> {
+  const employees = normalizeEmployees(input);
+  if (!hasDb()) {
+    const data = getLocalData();
+    data.employees = employees;
+    saveLocalData(data);
+    return employees;
+  }
+  await ensureInit();
+  const sql = getDb();
+  const ids = employees.map((e) => e.id);
+  await sql.transaction([
+    sql`DELETE FROM employees WHERE NOT (id = ANY(${ids}::text[]))`,
+    ...employees.map((e, i) => employeeUpsert(sql, e, i)),
+  ]);
+  return getEmployees();
 }
 
 // ─── Convenience aggregate (used by app/page.tsx) ────────────────────────────

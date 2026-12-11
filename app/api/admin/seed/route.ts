@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { setHeroImage, upsertProject, upsertEmployee } from "@/lib/cms-data";
 import type { CmsData } from "@/lib/cms-data";
+import { requireAdmin } from "@/lib/admin-api";
 import cmsJson from "@/data/cms-data.json";
-
-function isAuthenticated(req: NextRequest) {
-  return req.cookies.get("cms_session")?.value === "authenticated";
-}
 
 /**
  * One-time seed endpoint — imports data from the committed cms-data.json into Neon.
@@ -13,7 +10,8 @@ function isAuthenticated(req: NextRequest) {
  * Safe to call multiple times (uses upsert).
  */
 export async function POST(req: NextRequest) {
-  if (!isAuthenticated(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
 
   const data = cmsJson as CmsData;
 

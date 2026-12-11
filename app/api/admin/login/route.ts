@@ -1,23 +1,33 @@
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-
-const PASSWORD = process.env.CMS_PASSWORD || "admin123";
-const SESSION_COOKIE = "cms_session";
-const SESSION_VALUE = "authenticated";
+import { NextResponse, type NextRequest } from "next/server";
+import {
+  SESSION_COOKIE,
+  SESSION_MAX_AGE,
+  checkPassword,
+  createSessionToken,
+  isPasswordConfigured,
+} from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
-  const { password } = await req.json();
-
-  if (password !== PASSWORD) {
-    return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+  if (!isPasswordConfigured()) {
+    return NextResponse.json(
+      { error: "CMS_PASSWORD is not set on the server." },
+      { status: 503 },
+    );
+  }
+  const body = await req.json().catch(() => ({}));
+  if (!(await checkPassword(body?.password))) {
+    // Small fixed delay slows down password guessing.
+    await new Promise((r) => setTimeout(r, 600));
+    return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
   }
 
   const response = NextResponse.json({ success: true });
-  response.cookies.set(SESSION_COOKIE, SESSION_VALUE, {
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: SESSION_MAX_AGE,
   });
   return response;
 }
