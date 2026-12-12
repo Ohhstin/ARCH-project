@@ -3,6 +3,7 @@ import { getProjectType, type ProjectType } from "./project-types";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
+import bundledCmsData from "../data/cms-data.json";
 
 // ─── Types (unchanged — no downstream breakage) ───────────────────────────────
 
@@ -129,8 +130,48 @@ export async function ensureInit(): Promise<void> {
   `;
 
   await sql`ALTER TABLE employees ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
+  await publishConceptStudies(sql);
 
   _initDone = true;
+}
+
+const conceptStudyIds = [
+  "monsoon-court", "backwater-reading-room", "laterite-workshop", "canal-market",
+  "mango-grove-house", "estuary-learning-centre", "loom-street-studios",
+  "rain-tree-square", "hill-terrace-homes", "station-court",
+];
+
+async function publishConceptStudies(sql: ReturnType<typeof getDb>) {
+  const studies = conceptStudyIds.map(id => {
+    const project = bundledCmsData.projects.find(entry => entry.id === id);
+    if (!project) throw new Error(`Missing bundled concept study: ${id}`);
+    return project;
+  });
+
+  // Claim this release and insert its projects in one statement. Future CMS
+  // edits and deletions remain in effect after the release has been applied.
+  await sql`
+    WITH release AS (
+      INSERT INTO cms_settings (key, value)
+      VALUES ('migration:concept-studies-2026-12', 'applied')
+      ON CONFLICT (key) DO NOTHING
+      RETURNING key
+    )
+    INSERT INTO projects (
+      id, image_url, icon_url, title, description, location, featured,
+      project_type, disciplines, status, typology
+    )
+    SELECT study.id, study."imageUrl", study."iconUrl", study.title,
+      study.description, study.location, study.featured, study."projectType",
+      study.disciplines, study.status, study.typology
+    FROM release CROSS JOIN jsonb_to_recordset(${JSON.stringify(studies)}::jsonb) AS study (
+      id text, "imageUrl" text, "iconUrl" text, title text, description text,
+      location text, featured boolean, "projectType" text,
+      disciplines jsonb, status text, typology text
+    )
+    WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.source_slug = study.id)
+    ON CONFLICT (id) DO NOTHING
+  `;
 }
 
 // ─── Input clean-up (shared by the JSON file and the database) ───────────────

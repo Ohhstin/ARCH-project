@@ -91,6 +91,167 @@
         "architecture",
         "landscape"
       ]
+    },
+    {
+      "id": "monsoon-court",
+      "imageUrl": "/uploads/studies/brick-court-house.webp",
+      "iconUrl": "",
+      "title": "Monsoon Court",
+      "description": "A family house arranged around a rain garden. Covered walkways connect the living spaces while leaving the courtyard open to the monsoon.",
+      "location": "Aluva, Kerala",
+      "featured": false,
+      "projectType": "Residential",
+      "disciplines": [
+        "architecture",
+        "landscape"
+      ],
+      "status": "Concept study",
+      "typology": "Residential"
+    },
+    {
+      "id": "backwater-reading-room",
+      "imageUrl": "/uploads/studies/terrace-pavilion.webp",
+      "iconUrl": "",
+      "title": "Backwater Reading Room",
+      "description": "A public library with a shaded reading terrace overlooking the water. Raised floors and movable furniture let the room adapt to seasonal flooding and community events.",
+      "location": "Alappuzha, Kerala",
+      "featured": false,
+      "projectType": "Civic",
+      "disciplines": [
+        "architecture",
+        "interiors"
+      ],
+      "status": "Concept study",
+      "typology": "Culture"
+    },
+    {
+      "id": "laterite-workshop",
+      "imageUrl": "/uploads/studies/northlight-works.webp",
+      "iconUrl": "",
+      "title": "Laterite Workshop",
+      "description": "An adaptable workshop for local makers. North-facing rooflights bring steady daylight to shared benches and enclosed studios.",
+      "location": "Kozhikode, Kerala",
+      "featured": false,
+      "projectType": "Workplace",
+      "disciplines": [
+        "architecture",
+        "interiors"
+      ],
+      "status": "Concept study",
+      "typology": "Work"
+    },
+    {
+      "id": "canal-market",
+      "imageUrl": "/uploads/studies/common-ground.webp",
+      "iconUrl": "",
+      "title": "Canal Market",
+      "description": "A covered market connects a canal walk to a neighborhood street. Small stalls line an arcade that also serves as a public passage.",
+      "location": "Kochi, Kerala",
+      "featured": false,
+      "projectType": "Mixed-use",
+      "disciplines": [
+        "architecture",
+        "planning"
+      ],
+      "status": "Concept study",
+      "typology": "Mixed-use"
+    },
+    {
+      "id": "mango-grove-house",
+      "imageUrl": "/uploads/studies/palm-veranda.webp",
+      "iconUrl": "",
+      "title": "Mango Grove House",
+      "description": "A single-story home fits between mature mango trees. Deep verandas extend the living rooms into the grove and shade the windows through the afternoon.",
+      "location": "Thrissur, Kerala",
+      "featured": false,
+      "projectType": "Residential",
+      "disciplines": [
+        "architecture",
+        "interiors",
+        "landscape"
+      ],
+      "status": "Concept study",
+      "typology": "Residential"
+    },
+    {
+      "id": "estuary-learning-centre",
+      "imageUrl": "/uploads/studies/courtyard-forum.webp",
+      "iconUrl": "",
+      "title": "Estuary Learning Centre",
+      "description": "A field school explores the ecology of the estuary. An outdoor classroom and observation walk connect the building to the changing waterline.",
+      "location": "Kodungallur, Kerala",
+      "featured": false,
+      "projectType": "Civic",
+      "disciplines": [
+        "architecture",
+        "landscape"
+      ],
+      "status": "Concept study",
+      "typology": "Culture"
+    },
+    {
+      "id": "loom-street-studios",
+      "imageUrl": "/uploads/studies/northlight-works.webp",
+      "iconUrl": "",
+      "title": "Loom Street Studios",
+      "description": "A row of weaving studios opens onto a sheltered lane. Shared finishing rooms and a street-facing shop give small workshops space for production and sales.",
+      "location": "Kannur, Kerala",
+      "featured": false,
+      "projectType": "Workplace",
+      "disciplines": [
+        "architecture",
+        "interiors"
+      ],
+      "status": "Concept study",
+      "typology": "Work"
+    },
+    {
+      "id": "rain-tree-square",
+      "imageUrl": "/uploads/studies/courtyard-forum.webp",
+      "iconUrl": "",
+      "title": "Rain Tree Square",
+      "description": "A neighborhood square built around existing shade trees. Permeable paving and planted channels collect runoff and leave a clear space for gatherings.",
+      "location": "Palakkad, Kerala",
+      "featured": false,
+      "projectType": "Civic",
+      "disciplines": [
+        "landscape",
+        "planning"
+      ],
+      "status": "Concept study",
+      "typology": "Culture"
+    },
+    {
+      "id": "hill-terrace-homes",
+      "imageUrl": "/uploads/studies/palm-veranda.webp",
+      "iconUrl": "",
+      "title": "Hill Terrace Homes",
+      "description": "Compact homes follow the slope in short terraces. Shared paths and planted retaining edges reduce the amount of ground that needs to be cut.",
+      "location": "Kalpetta, Kerala",
+      "featured": false,
+      "projectType": "Residential",
+      "disciplines": [
+        "architecture",
+        "landscape"
+      ],
+      "status": "Concept study",
+      "typology": "Residential"
+    },
+    {
+      "id": "station-court",
+      "imageUrl": "/uploads/studies/common-ground.webp",
+      "iconUrl": "",
+      "title": "Station Court",
+      "description": "Homes and small shops frame a public courtyard near the station. A shaded path through the site connects the platforms to surrounding streets.",
+      "location": "Ernakulam, Kerala",
+      "featured": false,
+      "projectType": "Mixed-use",
+      "disciplines": [
+        "architecture",
+        "planning"
+      ],
+      "status": "Concept study",
+      "typology": "Mixed-use"
     }
   ],
   "employees": [
