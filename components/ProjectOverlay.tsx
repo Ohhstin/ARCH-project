@@ -17,29 +17,44 @@ const EXIT_MS = 1100;
 
 function ProjectGallery({ project }: { project: Project }) {
   const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
+  const slots = [
+    ...photos.map(src => ({ src, label: "" })),
+    ...Array.from({ length: 10 }, (_, index) => ({
+      src: "",
+      label: `Placeholder ${String(index + 1).padStart(2, "0")}`,
+    })),
+  ];
   const [selected, select] = useState(0);
   const [expanded, expand] = useState(false);
-  if (!photos.length) return null;
-  const previews = expanded ? photos : photos.slice(0, 5);
+  const previews = expanded ? slots : slots.slice(0, 5);
   return (
     <section className={styles.hero} aria-label="Project photographs">
       <div className={styles.frame}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- CMS photographs may use external hosts. */}
-        <img src={photos[selected]} alt={`${project.title}, photograph ${selected + 1}`} />
-        {photos.length > 1 && <span className={styles.counter} aria-live="polite">{selected + 1} / {photos.length}</span>}
+        {slots[selected].src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- CMS photographs may use external hosts.
+          <img src={slots[selected].src} alt={`${project.title}, photograph ${selected + 1}`} />
+        ) : (
+          <div className={styles.placeholder} role="img" aria-label={`${project.title}, ${slots[selected].label}`}>
+            <span>END</span>
+            <strong>{slots[selected].label}</strong>
+          </div>
+        )}
+        <span className={styles.counter} aria-live="polite">{selected + 1} / {slots.length}</span>
       </div>
-      {photos.length > 1 && <div className={styles.thumbnails}>
-        {previews.map((src, index) => {
-          const more = !expanded && index === 4 && photos.length > 5;
-          return <button key={src} type="button" aria-pressed={selected === index}
-            aria-label={more ? `Show remaining ${photos.length - 4} photographs` : `View photograph ${index + 1}`}
+      <div className={styles.thumbnails}>
+        {previews.map((slot, index) => {
+          const more = !expanded && index === 4 && slots.length > 5;
+          return <button key={slot.src || slot.label} type="button" aria-pressed={selected === index}
+            aria-label={more ? `Show remaining ${slots.length - 4} images` : slot.label || `View photograph ${index + 1}`}
             onClick={() => { if (more) expand(true); select(index); }}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- CMS thumbnail. */}
-            <img src={src} alt="" loading="lazy" />
-            {more && <span>+{photos.length - 4}</span>}
+            {slot.src ? (
+              // eslint-disable-next-line @next/next/no-img-element -- CMS thumbnail.
+              <img src={slot.src} alt="" loading="lazy" />
+            ) : <span className={styles.thumbnailPlaceholder}>{slot.label}</span>}
+            {more && <span className={styles.more}>+{slots.length - 4}</span>}
           </button>;
         })}
-      </div>}
+      </div>
     </section>
   );
 }
