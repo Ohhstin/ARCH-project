@@ -15,12 +15,18 @@ const channels = [
 // Must match the exit timings in ProjectOverlay.module.css.
 const EXIT_MS = 1100;
 
+const sampleImages = [
+  "terrace-pavilion", "brick-court-house", "courtyard-forum",
+  "palm-veranda", "northlight-works", "common-ground",
+].map(name => "/uploads/studies/" + name + ".webp");
+
 function ProjectGallery({ project }: { project: Project }) {
   const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
+  const samples = sampleImages.filter(src => src !== project.imageUrl);
   const slots = [
     ...photos.map(src => ({ src, label: "" })),
     ...Array.from({ length: 10 }, (_, index) => ({
-      src: "",
+      src: samples[index % samples.length],
       label: `Placeholder ${String(index + 1).padStart(2, "0")}`,
     })),
   ];
@@ -30,27 +36,20 @@ function ProjectGallery({ project }: { project: Project }) {
   return (
     <section className={styles.hero} aria-label="Project photographs">
       <div className={styles.frame}>
-        {slots[selected].src ? (
-          // eslint-disable-next-line @next/next/no-img-element -- CMS photographs may use external hosts.
-          <img src={slots[selected].src} alt={`${project.title}, photograph ${selected + 1}`} />
-        ) : (
-          <div className={styles.placeholder} role="img" aria-label={`${project.title}, ${slots[selected].label}`}>
-            <span>END</span>
-            <strong>{slots[selected].label}</strong>
-          </div>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- CMS photographs may use external hosts. */}
+        <img src={slots[selected].src} alt={slots[selected].label || project.title} />
+        {slots[selected].label && <span className={styles.sampleLabel}>{slots[selected].label}</span>}
         <span className={styles.counter} aria-live="polite">{selected + 1} / {slots.length}</span>
       </div>
       <div className={styles.thumbnails}>
         {previews.map((slot, index) => {
           const more = !expanded && index === 4 && slots.length > 5;
-          return <button key={slot.src || slot.label} type="button" aria-pressed={selected === index}
+          return <button key={slot.label || slot.src} type="button" aria-pressed={selected === index}
             aria-label={more ? `Show remaining ${slots.length - 4} images` : slot.label || `View photograph ${index + 1}`}
             onClick={() => { if (more) expand(true); select(index); }}>
-            {slot.src ? (
-              // eslint-disable-next-line @next/next/no-img-element -- CMS thumbnail.
-              <img src={slot.src} alt="" loading="lazy" />
-            ) : <span className={styles.thumbnailPlaceholder}>{slot.label}</span>}
+            {/* eslint-disable-next-line @next/next/no-img-element -- CMS thumbnail. */}
+            <img src={slot.src} alt="" loading="lazy" />
+            {slot.label && !more && <span className={styles.sampleLabel}>{slot.label}</span>}
             {more && <span className={styles.more}>+{slots.length - 4}</span>}
           </button>;
         })}
@@ -127,14 +126,15 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
         <header className={styles.header}>
           <p className={styles.kicker}>{project.typology || project.projectType || "Project"}</p>
           <h1>{project.title}</h1>
+        </header>
+
+        <ProjectGallery key={project.id} project={project} />
+
           {facts.length > 0 && (
             <dl className={styles.facts}>
               {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
           )}
-        </header>
-
-        <ProjectGallery key={project.id} project={project} />
 
         <section className={styles.section}>
           <h2>{body.length ? "About the Project" : project.title}</h2>
