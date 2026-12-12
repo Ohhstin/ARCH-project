@@ -15,20 +15,32 @@ const channels = [
 // Must match the exit timings in ProjectOverlay.module.css.
 const EXIT_MS = 1100;
 
-/** Image with a grey placeholder behind it, so empty or missing URLs keep the layout. */
-function Figure({ src, alt, caption, priority }: { src?: string; alt: string; caption?: string; priority?: boolean }) {
-  const [failed, setFailed] = useState(false);
+function ProjectGallery({ project }: { project: Project }) {
+  const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
+  const [selected, select] = useState(0);
+  const [expanded, expand] = useState(false);
+  if (!photos.length) return null;
+  const previews = expanded ? photos : photos.slice(0, 5);
   return (
-    <figure className={styles.figure}>
+    <section className={styles.hero} aria-label="Project photographs">
       <div className={styles.frame}>
-        {src && !failed && (
-          // eslint-disable-next-line @next/next/no-img-element -- CMS images have unknown sizes and hosts.
-          <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} decoding="async" onError={() => setFailed(true)} />
-        )}
-        <span className={styles.copyright} aria-hidden="true">©</span>
-        {caption && <figcaption>{caption}</figcaption>}
+        {/* eslint-disable-next-line @next/next/no-img-element -- CMS photographs may use external hosts. */}
+        <img src={photos[selected]} alt={`${project.title}, photograph ${selected + 1}`} />
+        {photos.length > 1 && <span className={styles.counter} aria-live="polite">{selected + 1} / {photos.length}</span>}
       </div>
-    </figure>
+      {photos.length > 1 && <div className={styles.thumbnails}>
+        {previews.map((src, index) => {
+          const more = !expanded && index === 4 && photos.length > 5;
+          return <button key={src} type="button" aria-pressed={selected === index}
+            aria-label={more ? `Show remaining ${photos.length - 4} photographs` : `View photograph ${index + 1}`}
+            onClick={() => { if (more) expand(true); select(index); }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- CMS thumbnail. */}
+            <img src={src} alt="" loading="lazy" />
+            {more && <span>+{photos.length - 4}</span>}
+          </button>;
+        })}
+      </div>}
+    </section>
   );
 }
 
@@ -41,9 +53,7 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
   const root = useRef<HTMLDivElement>(null);
   const [closing, setClosing] = useState(false);
 
-  const images = [...new Set(project.images?.filter(src => src && src !== project.imageUrl))];
   const body = paragraphs(project.description);
-  const studio = project.client || "END Design Labs";
   const facts = [
     ["Location", project.location],
     ["Year", project.year],
@@ -109,9 +119,7 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
           )}
         </header>
 
-        <div className={styles.hero}>
-          <Figure src={project.imageUrl} alt={project.title} priority />
-        </div>
+        <ProjectGallery key={project.id} project={project} />
 
         <section className={styles.section}>
           <h2>{body.length ? "About the Project" : project.title}</h2>
@@ -119,17 +127,6 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
             ? body.map((text, index) => <p key={index}>{text}</p>)
             : <p className={styles.muted}>A description for this project is coming soon.</p>}
         </section>
-
-        {images.length > 0 && (
-          <section className={styles.gallery} aria-label="Gallery">
-            {images.map((src, index) => (
-              <div key={src} className={styles.entry}>
-                <h3>{project.title} – View {index + 2} / {studio}</h3>
-                <Figure src={src} alt={`${project.title}, view ${index + 2}`} caption={`${project.title} / ${studio}. Image © ${studio}`} />
-              </div>
-            ))}
-          </section>
-        )}
 
         <footer className={styles.footer}>
           <div className={styles.share}>
