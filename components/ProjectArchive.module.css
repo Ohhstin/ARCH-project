@@ -42,7 +42,7 @@
   .place { margin-top: 4px; font-size: 12px; }
 }
 @media(min-width:768px) and (max-width:1024px) {
-  .items { transform: translateX(100px); }
+  .items { transform: translateX(72px); }
 }
 @media(min-width:1025px) {
   .archive { padding-top: 92px; }
