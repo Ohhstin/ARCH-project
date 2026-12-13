@@ -41,6 +41,9 @@
   .title { max-width: 170px; font-size: 14px; }
   .place { margin-top: 4px; font-size: 12px; }
 }
+@media(min-width:768px) and (max-width:1024px) {
+  .items { transform: translateX(100px); }
+}
 @media(min-width:1025px) {
   .archive { padding-top: 92px; }
   .items { transform: scale(var(--archive-scale,.752)); transform-origin: 50% 0; transition: transform var(--scale-time,.6s) cubic-bezier(.25,.46,.45,.94); will-change: transform; }
