@@ -6,7 +6,7 @@
   width: min(100% - 32px, 1520px);
   margin: clamp(58px, 7vw, 100px) auto 0;
   padding: var(--panel-space);
-  border-radius: 20px;
+  border-radius: 0;
   color: #f7f7f7;
   background:
     var(--photo-fade),
@@ -25,7 +25,7 @@
 .details a, .formNote a { text-decoration: underline; text-underline-offset: 3px; }
 .intro :is(a, button):focus-visible { outline-color: #f7f7f7; }
 
-.formPanel { align-self: start; min-width: 0; padding: clamp(18px, 3vw, 42px); border-radius: 16px; background: #f6f5f2; color: #141414; }
+.formPanel { align-self: start; min-width: 0; padding: clamp(18px, 3vw, 42px); border-radius: 0; background: #f6f5f2; color: #141414; }
 .formPanel h2 { margin-bottom: 24px; font-size: clamp(25px, 2.7vw, 39px); font-weight: 500; line-height: 1.12; letter-spacing: -.035em; }
 .form { display: grid; gap: 18px; }
 .fields { display: grid; gap: 16px; }
@@ -38,12 +38,12 @@
   margin-top: 6px;
   padding: 10px 14px;
   border: 1px solid #8d8881;
-  border-radius: 24px;
+  border-radius: 0;
   background: #fff;
   font-size: 16px;
   font-weight: 400;
 }
-.form textarea { min-height: 120px; border-radius: 16px; resize: vertical; }
+.form textarea { min-height: 120px; resize: vertical; }
 .inquiry { min-inline-size: 0; }
 .inquiry legend { margin-bottom: 8px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -55,13 +55,13 @@
   min-height: 44px;
   padding-inline: 14px;
   border: 1px solid #8d8881;
-  border-radius: 24px;
+  border-radius: 0;
 }
 .choices input:checked + span { border-color: #202020; background: #202020; color: #fff; }
 .choices input:focus-visible + span { outline: 2px solid #141414; outline-offset: 2px; }
 .formNote { color: #5d5a55; font-size: 14px; line-height: 1.45; }
 .draftStatus:not(:empty) { margin-top: 16px; }
-.submit { width: 100%; min-height: 48px; padding: 10px 18px; border-radius: 24px; background: #171717; color: #fff; cursor: pointer; }
+.submit { width: 100%; min-height: 48px; padding: 10px 18px; border-radius: 0; background: #171717; color: #fff; cursor: pointer; }
 .submit:hover { background: #383735; }
 
 @media (min-width: 480px) {
@@ -71,16 +71,44 @@
 
 @media (min-width: 900px) {
   .layout {
-    --photo-fade: linear-gradient(90deg, transparent 32%, #181716 54%);
+    width: min(calc(100% - 60px), 1380px);
+    --panel-space: clamp(24px, 3vw, 42px);
+    padding: 0;
+    gap: 0;
+    background: #f6f5f2;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    background-position: left center;
-    background-size: auto, auto, auto 100%;
+
   }
-  .intro { padding-block: 14px; }
+  .intro {
+    padding: var(--panel-space);
+    background: linear-gradient(180deg, rgb(16 15 14 / .68), rgb(16 15 14 / .48) 45%, rgb(16 15 14 / .86)), #292724 url("/uploads/studies/palm-veranda.webp") center / cover no-repeat;
+  }
+  .formPanel { align-self: stretch; padding: var(--panel-space); }
 }
 
 @media (min-width: 1200px) {
-  .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   .details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .details > :first-child { grid-column: 1 / -1; }
+}
+
+@media (min-width: 900px) and (max-height: 950px) {
+  .layout {
+    --panel-space: clamp(22px, 3.8vh, 34px);
+    margin-top: clamp(54px, 8vh, 76px);
+  }
+  .intro { gap: 28px; }
+  .intro h1 { font-size: clamp(40px, 7.8vh, 68px); }
+  .intro p { margin-top: 14px; }
+
+  .formPanel h2 { margin-bottom: 16px; font-size: clamp(24px, 3.8vh, 32px); }
+  .form, .fields { row-gap: clamp(8px, 1.3vh, 12px); }
+  .form input:not([type="radio"]), .form textarea {
+    margin-top: 3px;
+    min-height: 34px;
+    padding: 5px 10px;
+  }
+  .form textarea { height: clamp(54px, 10vh, 90px); }
+  .inquiry legend { margin-bottom: 4px; }
+  .choices span { min-height: 34px; padding-inline: 10px; }
+  .submit { min-height: 36px; padding-block: 6px; }
 }

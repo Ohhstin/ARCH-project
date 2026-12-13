@@ -94,8 +94,14 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
       </button>
       <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
         <div className={styles.disciplines}>
-          {disciplines.map(name => <button key={name} type="button" className={styles.discipline}
-            aria-pressed={current === name.toLowerCase()} onClick={() => choose(name)}>{name}</button>)}
+          {disciplines.map(name => {
+            const destination = name === "Landscape" ? "muttom" : name === "Architecture" ? "end" : studio;
+            if (destination !== studio) {
+              return <a key={name} className={styles.discipline} href={studioPath(destination)}>{name}</a>;
+            }
+            return <button key={name} type="button" className={styles.discipline}
+            aria-pressed={current === name.toLowerCase()} onClick={() => choose(name)}>{name}</button>;
+          })}
         </div>
         <label className={styles.search}>
           <span aria-hidden="true" className={styles.lens}/>

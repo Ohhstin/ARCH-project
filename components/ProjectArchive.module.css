@@ -30,7 +30,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
   scrollbar-width: none;
   list-style: none;
 }
@@ -38,15 +37,13 @@
 .items::-webkit-scrollbar { display: none; }
 .items[data-reading="true"] { overflow-x: hidden; }
 
-/* The list keeps its snap points while the selected project opens in place. */
 .item {
   flex: 0 0 var(--card-width);
   min-width: 0;
   display: flex;
   justify-content: center;
-  scroll-snap-align: center;
 }
-.item[inert] .card { translate: 18vw 0; opacity: 0; }
+.items[data-reading="true"] .item[inert] .card { translate: 18vw 0; opacity: 0; }
 .item:has(~ [data-open="true"]) .card { translate: -18vw 0; }
 .card {
   position: relative;
