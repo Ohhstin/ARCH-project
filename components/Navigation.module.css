@@ -3,6 +3,7 @@
 .toggle { left:30px; top:8px; display:grid; align-items:center; min-height:44px; font-size:18px; font-weight:600; line-height:24px; letter-spacing:-.045em; white-space:nowrap; }
 .wordmark,.menuIcon { grid-area:1 / 1; }
 .wordmark { transform-origin:left; transition:opacity 300ms ease-in-out,transform 300ms ease-in-out; }
+.wordmark strong { font-weight: 850; }
 .menuIcon { display:grid; align-content:space-between; width:42px; height:20px; }
 .menuIcon > span { height:2px; background:currentColor; transform:scaleX(0); transition:transform 200ms ease-in-out; }
 .menuIcon > :first-child { transform-origin:right; }
@@ -43,7 +44,8 @@
  .discipline {min-height:44px;text-align:left;}
  .search {position:relative;top:auto;right:auto;margin:14px 4px;}
  .mobileToggle {display:grid;place-items:center;top:0;right:0;width:max(44px,calc(10vw + 13px));height:44px;}
- .funnel {width:12px;height:14px;background:linear-gradient(#111,#111) center 0/12px 2px,linear-gradient(#111,#111) center 4px/8px 2px,linear-gradient(#111,#111) center 8px/6px 2px,linear-gradient(#111,#111) center 12px/3px 2px;background-repeat:no-repeat;}
+ .filterIcon {display:grid;gap:3px;width:15px;color:#626262;}
+ .filterIcon > span {height:1px;background:currentColor;}
 }
 @media(min-width:768px) and (max-width:1023px) { .toggle {left:60px;} .menu {padding-left:60px;} }
 @media(prefers-reduced-motion:reduce) { .header * {transition:none!important;} }

@@ -48,6 +48,6 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   return <StudioNavigation.Provider value={navigate}>{children}</StudioNavigation.Provider>;
 }
 
-export default function PageTransition({ children }: { children: React.ReactNode }) {
-  return <div className="studio-page">{children}</div>;
+export default function PageTransition({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <div className={`studio-page ${className}`}>{children}</div>;
 }

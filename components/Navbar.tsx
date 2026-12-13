@@ -72,7 +72,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
     <button ref={menuToggle} className={styles.toggle} type="button" aria-label="END Design Labs main menu"
       aria-expanded={panel === "menu"} aria-controls="studio-menu" onClick={() => setPanel(panel === "menu" ? null : "menu")}>
-      <span className={styles.wordmark} aria-hidden="true">END Design Labs</span>
+      <span className={styles.wordmark} aria-hidden="true"><strong>END</strong> Design Labs</span>
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
@@ -86,7 +86,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     {showFilters && <>
       <button ref={filterToggle} type="button" aria-label="Project filters" aria-expanded={panel === "filters"} aria-controls="project-filters" className={styles.mobileToggle}
         onClick={() => setPanel(panel === "filters" ? null : "filters")}>
-        {panel === "filters" ? "−" : <span className={styles.funnel} />}
+        <span className={styles.filterIcon} aria-hidden="true"><span /><span /><span /></span>
       </button>
       <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
         <div className={styles.disciplines}>

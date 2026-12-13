@@ -37,12 +37,33 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     const container = list.current;
     if (!container || activeSlug) return;
     const rail = container;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let wheelIdle: ReturnType<typeof setTimeout>;
+
+    function centerNearestCard() {
+      const center = rail.scrollLeft + rail.clientWidth / 2;
+      let distance = Infinity;
+      let target = rail.scrollLeft;
+      for (const card of rail.querySelectorAll("li")) {
+        const offset = card.offsetLeft + card.offsetWidth / 2 - center;
+        if (Math.abs(offset) < Math.abs(distance)) {
+          distance = offset;
+          target = rail.scrollLeft + offset;
+        }
+      }
+      rail.scrollTo({ left: target, behavior: reducedMotion.matches ? "instant" : "smooth" });
+      rail.style.removeProperty("scroll-snap-type");
+    }
+
     function wheel(event: WheelEvent) {
-      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.ctrlKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      event.preventDefault();
       const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
-      const before = rail.scrollLeft;
+      rail.style.scrollSnapType = "none";
       rail.scrollLeft += event.deltaY * step;
-      if (rail.scrollLeft !== before) event.preventDefault();
+      clearTimeout(wheelIdle);
+      wheelIdle = setTimeout(centerNearestCard, 150);
     }
     let previous = rail.scrollLeft;
     let lastTime = performance.now();
@@ -54,10 +75,8 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       lastTime = now;
       const scale = 1 - (0.132 / 0.752) * Math.min(speed / 44, 1);
       rail.style.setProperty("--card-scale", String(scale));
-      rail.style.setProperty("--card-time", "600ms");
       clearTimeout(settle);
       settle = setTimeout(() => {
-        rail.style.setProperty("--card-time", "1200ms");
         rail.style.removeProperty("--card-scale");
       }, 400);
     }
@@ -67,8 +86,9 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       rail.removeEventListener("wheel", wheel);
       rail.removeEventListener("scroll", animateScroll);
       clearTimeout(settle);
+      clearTimeout(wheelIdle);
       rail.style.removeProperty("--card-scale");
-      rail.style.removeProperty("--card-time");
+      rail.style.removeProperty("scroll-snap-type");
     };
   }, [activeSlug]);
 
@@ -98,7 +118,7 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
 
   return (
     <section id="projects" aria-label="Projects" className={styles.archive}>
-      <ul className={styles.items} ref={list} data-expanded={Boolean(activeSlug)}>
+      <ul className={styles.items} ref={list}>
         {visible.map(project => {
           const slug = getSlug(project);
           const query = search.toString();
