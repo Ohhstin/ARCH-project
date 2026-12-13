@@ -36,43 +36,39 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
   useEffect(() => {
     const container = list.current;
     if (!container || activeSlug) return;
-    const desktop = window.matchMedia("(min-width: 1025px)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: ReturnType<typeof setTimeout>;
-    let frame = 0;
-    let previousY = window.scrollY;
+    const rail = container;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rail.clientWidth : 1;
+      const before = rail.scrollLeft;
+      rail.scrollLeft += event.deltaY * step;
+      if (rail.scrollLeft !== before) event.preventDefault();
+    }
+    let previous = rail.scrollLeft;
     let lastTime = performance.now();
-    function update() {
-      if (!container || !desktop.matches) return;
+    let settle: ReturnType<typeof setTimeout>;
+    function animateScroll() {
       const now = performance.now();
-      const position = window.scrollY;
-      const range = document.documentElement.scrollHeight - window.innerHeight;
-      container.style.transformOrigin = '50% ' + (range > 0 ? 100 * position / range : 0) + '%';
-      if (!reduce.matches && position !== previousY) {
-        const speed = Math.abs(position - previousY) * 16 / Math.max(now - lastTime, 1);
-        const scale = 0.752 - 0.132 * Math.min(speed / 44, 1);
-        container.style.setProperty("--archive-scale", String(scale));
-        container.style.setProperty("--scale-time", "600ms");
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          container.style.setProperty("--archive-scale", ".752");
-          container.style.setProperty("--scale-time", "1200ms");
-        }, 400);
-      }
+      const speed = Math.abs(rail.scrollLeft - previous) * 16 / Math.max(1, now - lastTime);
+      previous = rail.scrollLeft;
       lastTime = now;
-      previousY = position;
+      const scale = 1 - (0.132 / 0.752) * Math.min(speed / 44, 1);
+      rail.style.setProperty("--card-scale", String(scale));
+      rail.style.setProperty("--card-time", "600ms");
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        rail.style.setProperty("--card-time", "1200ms");
+        rail.style.removeProperty("--card-scale");
+      }, 400);
     }
-    function onScroll() {
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); });
-    }
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    rail.addEventListener("wheel", wheel, { passive: false });
+    rail.addEventListener("scroll", animateScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-      clearTimeout(timer);
-      container.style.removeProperty("--archive-scale");
-      container.style.removeProperty("--scale-time");
+      rail.removeEventListener("wheel", wheel);
+      rail.removeEventListener("scroll", animateScroll);
+      clearTimeout(settle);
+      rail.style.removeProperty("--card-scale");
+      rail.style.removeProperty("--card-time");
     };
   }, [activeSlug]);
 
