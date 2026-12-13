@@ -36,6 +36,8 @@
 
 .items::-webkit-scrollbar { display: none; }
 .items[data-reading="true"] { overflow-x: hidden; }
+/* ProjectGrid moves the rail for horizontal swipes so they can land on a card. */
+.items[data-reading="false"] { touch-action: pan-y pinch-zoom; }
 
 .item {
   flex: 0 0 var(--card-width);
