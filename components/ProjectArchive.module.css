@@ -18,6 +18,7 @@
 }
 
 .items {
+  --reader-width: min(90vw, 1440px);
   --card-width: min(74vw, 88svh, 840px);
   position: relative;
   display: flex;
@@ -45,20 +46,27 @@
   justify-content: center;
   scroll-snap-align: center;
 }
-.item[inert] .card { translate: 50vw 0; opacity: 0; }
-.item:has(~ [data-open="true"]) .card { translate: -50vw 0; }
+.item[inert] .card { translate: 18vw 0; opacity: 0; }
+.item:has(~ [data-open="true"]) .card { translate: -18vw 0; }
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   flex: none;
   width: 100%;
 }
-.item[data-open="true"] .card { width: min(90vw, 1440px); transform: none; }
+.item[data-open="true"] .card { width: var(--reader-width); transform: none; }
+/* Keep the horizontal snap points and line breaks stable throughout the reveal. */
 .strip {
   display: flex;
+  width: var(--reader-width);
+  pointer-events: none;
   overflow: hidden;
   scrollbar-width: none;
 }
 .item[data-open="true"] .strip {
+  pointer-events: auto;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -73,8 +81,14 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.cover { flex: none; width: 100%; background: #d9d9d9; }
-.item[data-open="true"] .cover { width: 56%; }
+.cover {
+  flex: none;
+  width: 100%;
+  height: var(--cover-height);
+  background: #d9d9d9;
+  clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
+}
+.item[data-open="true"] .cover { clip-path: inset(0 44% 0 0); }
 .copy {
   position: absolute;
   inset: 0 0 0 56%;
@@ -99,7 +113,7 @@
 }
 .copy p + p { margin-top: 1em; }
 .caption, .trigger, .controls { display: flex; align-items: center; }
-.caption { justify-content: space-between; margin-top: 16px; }
+.caption { width: 100%; justify-content: space-between; margin-top: 16px; }
 .trigger { min-width: 0; cursor: pointer; text-align: left; }
 .trigger[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0; }
 .controls { height: 30px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; gap: 6px; }
@@ -119,37 +133,89 @@
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
-  .item[data-open="true"] .panel { --text-height: min(35svh, 265px); padding-bottom: var(--text-height); }
-  .item[data-open="true"] .cover { width: 100%; }
+  /* Reserve the text space once, then slide the cover and caption apart. */
+  .card { --text-height: min(35svh, 265px); }
+  .panel { padding-bottom: var(--text-height); }
+  .strip { margin-bottom: calc(-1 * var(--text-height)); }
+  .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
+  .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
+  .item[data-open="true"] .cover { clip-path: inset(0); }
   .copy {
-    inset: auto 0 0;
+    inset: var(--cover-height) 0 auto;
     height: var(--text-height);
     padding: 18px 0 0;
     line-height: 1.4;
     font-size: 15px;
   }
   .copy h2 { margin-bottom: 10px; }
-  .item[data-open="true"] .icon { width: 0; }
-  .item[data-open="true"] .label { margin: 0; }
+  .icon { position: absolute; }
+  .label { margin: 0; translate: 42px 0; }
+  .item[data-open="true"] .icon { opacity: 0; }
+  .item[data-open="true"] .label { translate: 0; }
   .item[data-open="true"] .trigger { max-width: calc(90vw - 166px); }
   .controls { gap: 0; font-size: 12px; }
   .controls button:last-child { margin-left: 0; }
 }
 
+/* Use the final caption width on touch devices so swiping during the reveal
+   doesn't move the controls or change the scroll distance. */
+@media (pointer: coarse), (max-width: 740px) {
+  .item[data-open="true"] .card { width: 100%; }
+  .caption { width: var(--reader-width); }
+  .trigger { position: relative; }
+  .trigger[aria-expanded="false"] {
+    translate: calc((var(--reader-width) - var(--card-width)) / 2) 0;
+  }
+  .trigger[aria-expanded="false"]::after {
+    inset: calc(-1 * var(--cover-height) - var(--caption-gap, 16px)) auto 0 0;
+    width: var(--card-width);
+  }
+  .controls button, .trigger { touch-action: manipulation; }
+}
+
+/* Keep the header, story controls and footer in view on landscape phones. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .items {
+    --caption-gap: 10px;
+    --split: clamp(34%, 90vw - 350px, 50%);
+    padding-block: 48px 10px;
+  }
+  .caption { margin-top: var(--caption-gap); }
+  .item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .copy {
+    left: var(--split);
+    padding-inline: 18px 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .copy h2 { margin-bottom: 6px; }
+  .copy p + p { margin-top: .5em; }
+  .panel:first-child p { font-size: 18px; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .items { --expand: 780ms cubic-bezier(.45, 0, .55, 1) 80ms; }
+  .items { --expand: 540ms cubic-bezier(.32, 0, .18, 1); }
+  .items[data-reading="true"] { --expand: 720ms cubic-bezier(.22, .68, .19, 1); }
   .card {
     transform: scale(var(--card-scale, 1));
     transition: transform 600ms cubic-bezier(.25,.46,.45,.94),
-      translate var(--expand), opacity var(--expand), width var(--expand);
+      translate var(--expand), opacity 340ms ease, width var(--expand);
   }
-  .icon { transition: width var(--expand); }
-  .label { transition: margin-left var(--expand); }
-  .panel { transition: padding-bottom var(--expand); }
-  .cover { transition: width var(--expand); }
-  .copy, .controls { animation: reveal 400ms ease-out 880ms both; }
+  .icon { transition: opacity 180ms ease; }
+  .strip, .caption, .trigger, .label { transition: translate var(--expand); }
+  .cover { transition: clip-path var(--expand); }
+  .copy, .controls { animation: reveal 460ms cubic-bezier(.22, .61, .36, 1) 260ms both; }
+  .controls { animation-delay: 320ms; }
   @keyframes reveal {
-    from { opacity: 0; translate: 18px 0; }
+    from { opacity: 0; translate: 12px 0; }
     to { opacity: 1; translate: 0 0; }
   }
+}
+
+
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .items { --expand: 420ms cubic-bezier(.32, 0, .18, 1); }
+  .items[data-reading="true"] { --expand: 580ms cubic-bezier(.22, .68, .19, 1); }
+  .copy, .controls { animation-duration: 360ms; animation-delay: 200ms; }
+  .controls { animation-delay: 240ms; }
 }

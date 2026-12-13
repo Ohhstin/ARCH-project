@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import { sampleStory } from "./project-story";
@@ -21,20 +21,38 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     : 16 / 9;
   const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
   const [index, setIndex] = useState(0);
 
   function move(direction: number) {
     const el = strip.current;
-    if (!el) return;
+    if (!el || closing.current) return;
     const current = Math.round(el.scrollLeft / el.clientWidth);
     const target = current + direction;
     if (target < 0 || target >= el.childElementCount) return;
     el.scrollTo({ left: target * el.clientWidth, behavior: motion() });
   }
 
-  function toggle() {
+  async function toggle() {
+    if (closing.current) return;
+    const button = trigger.current;
+    button?.focus({ preventScroll: true });
+
+    // Fade the visible panel before removing it, even if the reveal is mid-flight.
+    const card = strip.current?.parentElement;
+    if (open && card && motion() === "smooth") {
+      closing.current = true;
+      const details = card.querySelectorAll(`.${styles.copy}, .${styles.controls}`);
+      const fades = Array.from(details, element => element.animate(
+        [{ opacity: getComputedStyle(element).opacity }, { opacity: 0 }],
+        { duration: 140, easing: "ease-out", fill: "forwards" },
+      ));
+      await Promise.allSettled(fades.map(fade => fade.finished));
+      closing.current = false;
+      if (!button?.isConnected || button.getAttribute("aria-expanded") !== "true") return;
+    }
+
     setIndex(0);
-    trigger.current?.focus({ preventScroll: true });
     onToggle();
   }
 
@@ -76,6 +94,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
 
   return (
     <div className={styles.card}
+      style={{ "--cover-height": `calc(var(--card-width) / ${ratio})` } as CSSProperties}
       onKeyDown={event => {
         if (!open) return;
         if (event.key === "Escape") toggle();
@@ -92,8 +111,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
         }}>
         {(panels ?? [null]).map((panel, i) => (
           <div className={styles.panel} key={i}>
-            <div className={styles.cover} aria-hidden="true"
-              style={{ height: `calc(var(--card-width) / ${ratio})` }} />
+            <div className={styles.cover} aria-hidden="true" />
             {panel && <div className={styles.copy}>
               <h2>{panel.heading}</h2>
               {panel.text.map(text => <p key={text}>{text}</p>)}
