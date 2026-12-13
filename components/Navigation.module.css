@@ -1,6 +1,6 @@
-.header { color:#000; font-family: Everett,Arial,sans-serif; }
+.header { color:#000; }
 .toggle,.mobileToggle { position:fixed; z-index:45; cursor:pointer; }
-.toggle { left:30px; top:18px; font: 600 18px/24px Everett,Arial,sans-serif; letter-spacing:-.045em; white-space:nowrap; }
+.toggle { left:30px; top:18px; font-size:18px; font-weight:600; line-height:24px; letter-spacing:-.045em; white-space:nowrap; }
 .toggle::after { content:""; display:block; height:1px; background:currentColor; transform:scaleX(0); transform-origin:left; transition:transform .2s ease-in-out; }
 .toggle:hover::after,.toggle[aria-expanded=true]::after { transform:scaleX(1); }
 .backdrop { position:fixed; inset:0; z-index:39; cursor:default; }

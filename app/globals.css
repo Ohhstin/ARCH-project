@@ -5,13 +5,6 @@
   --font-mono: var(--font-roboto);
 }
 
-@font-face {
-  font-family: Everett;
-  src: url("/fonts/everett-regular.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-body { font-family: var(--font-roboto), Arial, sans-serif; }
-.studio-shell { min-height: 100svh; background: white; color: black; font-family: Everett, Arial, sans-serif; }
+body { font-family: var(--font-roboto); }
+.studio-shell { min-height: 100svh; background: white; color: black; }
 .studio-shell :focus-visible { outline: 1px solid #111; outline-offset: 3px; }
