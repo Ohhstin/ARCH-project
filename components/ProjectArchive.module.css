@@ -35,11 +35,78 @@
 }
 
 .items::-webkit-scrollbar { display: none; }
-.item { flex: 0 0 var(--card-width); min-width: 0; scroll-snap-align: center; }
-.card { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
-.card:focus-visible { outline: 1px solid #000; outline-offset: 4px; }
-.cover { display: block; width: 100%; background: #d9d9d9; }
-.caption { display: flex; align-items: center; margin-top: 16px; }
+.items[data-reading="true"] { overflow-x: hidden; }
+
+/* The list keeps its snap points while the selected project opens in place. */
+.item {
+  flex: 0 0 var(--card-width);
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  scroll-snap-align: center;
+}
+.item[inert] .card { translate: 50vw 0; opacity: 0; }
+.item:has(~ [data-open="true"]) .card { translate: -50vw 0; }
+.card {
+  position: relative;
+  flex: none;
+  width: 100%;
+}
+.item[data-open="true"] .card { width: min(90vw, 1440px); transform: none; }
+.strip {
+  display: flex;
+  overflow: hidden;
+  scrollbar-width: none;
+}
+.item[data-open="true"] .strip {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.strip::-webkit-scrollbar { display: none; }
+.panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+  align-items: stretch;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.cover { flex: none; width: 100%; background: #d9d9d9; }
+.item[data-open="true"] .cover { width: 56%; }
+.copy {
+  position: absolute;
+  inset: 0 0 0 56%;
+  overflow-y: auto;
+  padding-inline: clamp(24px, 4vw, 76px) 4px;
+  line-height: 1.5;
+  font-size: clamp(16px, 1.4vw, 21px);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.copy h2 {
+  font-size: 12px;
+  letter-spacing: .06em;
+  color: #666;
+  text-transform: uppercase;
+  margin-bottom: 1.35em;
+}
+.panel:first-child p {
+  font-size: clamp(21px, 2.2vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+.copy p + p { margin-top: 1em; }
+.caption, .trigger, .controls { display: flex; align-items: center; }
+.caption { justify-content: space-between; margin-top: 16px; }
+.trigger { min-width: 0; cursor: pointer; text-align: left; }
+.trigger[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0; }
+.controls { height: 30px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; gap: 6px; }
+.controls button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+.controls button[aria-disabled="true"] { color: #aaa; cursor: default; }
+.controls svg { width: 21px; stroke-width: 1.4; }
+.controls button:last-child { margin-left: 20px; margin-right: -10px; }
 .icon { display: block; flex: none; width: 30px; height: 30px; background: #d9d9d9; }
 .label { display: block; margin-left: 12px; }
 .title { display: block; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
@@ -51,9 +118,38 @@
   .place { margin-top: 6px; font-size: 15px; }
 }
 
+@media (max-width: 740px) and (orientation: portrait) {
+  .item[data-open="true"] .panel { --text-height: min(35svh, 265px); padding-bottom: var(--text-height); }
+  .item[data-open="true"] .cover { width: 100%; }
+  .copy {
+    inset: auto 0 0;
+    height: var(--text-height);
+    padding: 18px 0 0;
+    line-height: 1.4;
+    font-size: 15px;
+  }
+  .copy h2 { margin-bottom: 10px; }
+  .item[data-open="true"] .icon { width: 0; }
+  .item[data-open="true"] .label { margin: 0; }
+  .item[data-open="true"] .trigger { max-width: calc(90vw - 166px); }
+  .controls { gap: 0; font-size: 12px; }
+  .controls button:last-child { margin-left: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .items { --expand: 780ms cubic-bezier(.45, 0, .55, 1) 80ms; }
   .card {
     transform: scale(var(--card-scale, 1));
-    transition: transform 600ms cubic-bezier(.25,.46,.45,.94);
+    transition: transform 600ms cubic-bezier(.25,.46,.45,.94),
+      translate var(--expand), opacity var(--expand), width var(--expand);
+  }
+  .icon { transition: width var(--expand); }
+  .label { transition: margin-left var(--expand); }
+  .panel { transition: padding-bottom var(--expand); }
+  .cover { transition: width var(--expand); }
+  .copy, .controls { animation: reveal 400ms ease-out 880ms both; }
+  @keyframes reveal {
+    from { opacity: 0; translate: 18px 0; }
+    to { opacity: 1; translate: 0 0; }
   }
 }

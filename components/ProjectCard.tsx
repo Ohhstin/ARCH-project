@@ -1,30 +1,122 @@
-import Link from "next/link";
-import type { MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
+import { sampleStory } from "./project-story";
 import styles from "./ProjectArchive.module.css";
 
 interface ProjectCardProps {
   project: Project;
-  href: string;
-  onOpen: (event: MouseEvent<HTMLAnchorElement>) => void;
+  open: boolean;
+  onToggle: () => void;
 }
 
-export default function ProjectCard({ project, href, onOpen }: ProjectCardProps) {
+function motion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
+
+export default function ProjectCard({ project, open, onToggle }: ProjectCardProps) {
   const location = project.location || project.client;
   const ratio = project.imageWidth && project.imageHeight
     ? project.imageWidth / project.imageHeight
     : 16 / 9;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  function move(direction: number) {
+    const el = strip.current;
+    if (!el) return;
+    const current = Math.round(el.scrollLeft / el.clientWidth);
+    const target = current + direction;
+    if (target < 0 || target >= el.childElementCount) return;
+    el.scrollTo({ left: target * el.clientWidth, behavior: motion() });
+  }
+
+  function toggle() {
+    setIndex(0);
+    trigger.current?.focus({ preventScroll: true });
+    onToggle();
+  }
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    trigger.current?.closest("li")?.scrollIntoView({
+      inline: "center", block: "nearest", behavior: motion(),
+    });
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const archive = strip.current?.closest("ul");
+    if (!archive) return;
+    // Native horizontal gestures stay on the strip. Map a mouse wheel gesture
+    // to one panel, ignoring the trailing momentum of the same gesture.
+    let lastWheel = -Infinity;
+    function wheel(event: WheelEvent) {
+      if (event.ctrlKey) return;
+      const horizontal = event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY);
+      if (horizontal && event.target instanceof Node && strip.current?.contains(event.target)) return;
+      const copy = event.target instanceof Element && event.target.closest<HTMLElement>(`.${styles.copy}`);
+      if (!horizontal && copy && copy.scrollHeight > copy.clientHeight &&
+          (event.deltaY < 0 ? copy.scrollTop > 0 : copy.scrollTop + copy.clientHeight < copy.scrollHeight - 1)) return;
+      event.preventDefault();
+      const now = performance.now();
+      if (now - lastWheel > 180) move(Math.sign(horizontal ? event.deltaX || event.deltaY : event.deltaY));
+      lastWheel = now;
+    }
+    archive.addEventListener("wheel", wheel, { passive: false });
+    return () => archive.removeEventListener("wheel", wheel);
+  }, [open]);
+
+  const panels = open ? [
+    { heading: project.typology || project.projectType || "Overview", text: [project.description || "Project description coming soon."] },
+    { heading: "Site and layout", text: sampleStory[0] },
+    { heading: "Materials and light", text: sampleStory[1] },
+  ] : null;
 
   return (
-    <Link href={href} prefetch={false} onClick={onOpen} className={styles.card} aria-label={project.title}>
-      <span className={styles.cover} style={{ aspectRatio: ratio }} aria-hidden="true" />
-      <span className={styles.caption}>
-        <span className={styles.icon} aria-hidden="true" />
-        <span className={styles.label}>
-          <span className={styles.title}>{project.title}</span>
-          {location && <span className={styles.place}>{location}</span>}
-        </span>
-      </span>
-    </Link>
+    <div className={styles.card}
+      onKeyDown={event => {
+        if (!open) return;
+        if (event.key === "Escape") toggle();
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? 1 : -1);
+        }
+      }}>
+      <div ref={strip} className={styles.strip}
+        role={open ? "region" : undefined} aria-label={open ? project.title : undefined}
+        onScroll={event => {
+          const el = event.currentTarget;
+          if (open && el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+        }}>
+        {(panels ?? [null]).map((panel, i) => (
+          <div className={styles.panel} key={i}>
+            <div className={styles.cover} aria-hidden="true"
+              style={{ height: `calc(var(--card-width) / ${ratio})` }} />
+            {panel && <div className={styles.copy}>
+              <h2>{panel.heading}</h2>
+              {panel.text.map(text => <p key={text}>{text}</p>)}
+            </div>}
+          </div>
+        ))}
+      </div>
+      <div className={styles.caption}>
+        <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
+          aria-label={project.title} onClick={toggle}>
+          <span className={styles.icon} aria-hidden="true" />
+          <span className={styles.label}>
+            <span className={styles.title}>{project.title}</span>
+            {location && <span className={styles.place}>{location}</span>}
+          </span>
+        </button>
+        {panels && <div className={styles.controls}>
+          <button type="button" aria-label="Previous section" aria-disabled={index === 0} onClick={() => move(-1)}><ArrowLeft /></button>
+          <span aria-live="polite">{index + 1} / {panels.length}</span>
+          <button type="button" aria-label="Next section" aria-disabled={index === panels.length - 1} onClick={() => move(1)}><ArrowRight /></button>
+          <button type="button" aria-label="Close project" onClick={toggle}><X /></button>
+        </div>}
+      </div>
+    </div>
   );
 }

@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
-import type { MouseEvent } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Project } from "@/lib/projects";
 import ProjectCard from "./ProjectCard";
-import ProjectOverlay from "./ProjectOverlay";
 import styles from "./ProjectArchive.module.css";
 
 const getSlug = (project: Project) => project.sourceSlug || project.id;
 
 export default function ProjectGrid({ projects }: { projects: Project[] }) {
   const search = useSearchParams();
-  const pathname = usePathname();
-  const activeSlug = pathname.startsWith("/projects/") ? decodeURIComponent(pathname.slice(10)) : null;
   const list = useRef<HTMLUListElement>(null);
-  const lastOpened = useRef<string | null>(null);
+  const [selection, setSelection] = useState<{ slug: string; query: string } | null>(null);
+  const query = search.toString();
+  const activeSlug = selection?.query === query ? selection.slug : null;
   const discipline = search.get("discipline")?.toLowerCase();
   const type = search.get("type")?.toLowerCase();
   const words = (search.get("q") || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -92,44 +90,22 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     };
   }, [activeSlug]);
 
-  useLayoutEffect(() => {
-    const container = list.current;
-    if (!container) return;
-    if (!activeSlug) {
-      if (lastOpened.current) {
-        const item = container.querySelector<HTMLAnchorElement>('[data-slug="' + CSS.escape(lastOpened.current) + '"] a');
-        item?.focus({ preventScroll: true });
-        lastOpened.current = null;
-      }
-      return;
-    }
-    // The open project renders as a fixed layer (ProjectOverlay), so the
-    // archive keeps its place underneath and is shown again on close.
-  }, [activeSlug]);
-
-  const activeProject = activeSlug ? visible.find(project => getSlug(project) === activeSlug) : undefined;
-
-  function openProject(event: MouseEvent<HTMLAnchorElement>, project: Project) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    lastOpened.current = getSlug(project);
-    window.history.pushState({ archiveProject: true }, "", event.currentTarget.href);
-  }
-
   return (
     <section id="projects" aria-label="Projects" className={styles.archive}>
-      <ul className={styles.items} ref={list}>
+      <ul className={styles.items} ref={list} data-reading={Boolean(activeSlug)}>
         {visible.map(project => {
           const slug = getSlug(project);
-          const query = search.toString();
-          const href = "/projects/" + encodeURIComponent(slug) + (query ? "?" + query : "");
-          return <li key={project.id} className={styles.item} data-slug={slug}>
-            <ProjectCard project={project} href={href} onOpen={event => openProject(event, project)} />
-          </li>;
+          const open = slug === activeSlug;
+          return (
+            <li key={project.id} className={styles.item} data-slug={slug}
+              data-open={open} inert={Boolean(activeSlug) && !open}>
+              <ProjectCard project={project} open={open}
+                onToggle={() => setSelection(open ? null : { slug, query })} />
+            </li>
+          );
         })}
       </ul>
       {visible.length === 0 && <p className={styles.empty} role="status">No projects found.</p>}
-      {activeProject && <ProjectOverlay key={activeSlug} project={activeProject} onClose={() => window.history.back()} />}
     </section>
   );
 }
