@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
+import { useStudio } from "@/components/studio-context";
+import { studioPath } from "@/lib/studio";
 import Image from "next/image";
 import { toast } from "sonner";
 import {
@@ -44,6 +46,7 @@ export function EditorHeader({
   thumbnail?: string;
   actions?: ReactNode;
 }) {
+  const studio = useStudio();
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div className="flex min-w-0 items-center gap-4">
@@ -72,7 +75,7 @@ export function EditorHeader({
         {actions}
         {viewHref && (
           <Button variant="ghost" size="lg" asChild>
-            <a href={viewHref} target="_blank" rel="noopener noreferrer">
+            <a href={studioPath(studio, viewHref)} target="_blank" rel="noopener noreferrer">
               <ExternalLinkIcon /> View page
             </a>
           </Button>

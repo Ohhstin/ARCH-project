@@ -15,6 +15,9 @@ export async function POST(req: NextRequest) {
     );
   }
   const body = await req.json().catch(() => ({}));
+  if (body?.studio !== "end" && body?.studio !== "muttom") {
+    return NextResponse.json({ error: "Choose a studio." }, { status: 400 });
+  }
   if (!(await checkPassword(body?.password))) {
     // Small fixed delay slows down password guessing.
     await new Promise((r) => setTimeout(r, 600));
@@ -22,7 +25,7 @@ export async function POST(req: NextRequest) {
   }
 
   const response = NextResponse.json({ success: true });
-  response.cookies.set(SESSION_COOKIE, await createSessionToken(), {
+  response.cookies.set(SESSION_COOKIE, await createSessionToken(body.studio), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

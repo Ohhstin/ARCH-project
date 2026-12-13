@@ -7,9 +7,11 @@ import { LogoIcon } from "@/components/admin/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { studioNames, type Studio } from "@/lib/studio";
 
 function LoginForm() {
   const [password, setPassword] = useState("");
+  const [studio, setStudio] = useState<Studio>("end");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -22,7 +24,7 @@ function LoginForm() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, studio }),
     });
     if (res.ok) {
       // Only follow same-site admin paths.
@@ -37,6 +39,18 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-4">
+      <div className="grid gap-2">
+        <Label>Choose a studio</Label>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Studio">
+          {(["end", "muttom"] as const).map(option => (
+            <button key={option} type="button" onClick={() => setStudio(option)}
+              aria-pressed={studio === option}
+              className="rounded-lg border px-3 py-3 text-left text-sm font-medium transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-muted">
+              {studioNames[option]}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="grid gap-2">
         <Label htmlFor="cms-password">Password</Label>
         <Input

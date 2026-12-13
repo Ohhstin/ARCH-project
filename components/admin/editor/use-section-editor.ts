@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useStudio } from "@/components/studio-context";
 import { toast } from "sonner";
 import type { Employee, Project } from "@/lib/cms-data";
 
@@ -16,6 +17,7 @@ export type Section = keyof SectionValues;
  * saves with Cmd/Ctrl+S, and warns before leaving with unsaved edits.
  */
 export function useSectionEditor<K extends Section>(section: K, initial: SectionValues[K]) {
+  const studio = useStudio();
   const router = useRouter();
   const [value, setValue] = useState(initial);
   const [saved, setSaved] = useState(initial);
@@ -28,7 +30,7 @@ export function useSectionEditor<K extends Section>(section: K, initial: Section
       try {
         const res = await fetch(`/api/admin/content/${section}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-editor-studio": studio },
           body: JSON.stringify(override ?? value),
         });
         if (res.status === 401) {
@@ -50,7 +52,7 @@ export function useSectionEditor<K extends Section>(section: K, initial: Section
         setSaving(false);
       }
     },
-    [section, value, router],
+    [section, value, router, studio],
   );
 
   const discard = useCallback(() => setValue(saved), [saved]);

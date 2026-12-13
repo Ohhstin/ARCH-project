@@ -1,0 +1,21 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0e0e0e;
+  color: white;
+  font: 700 clamp(1.45rem, 7vw, 6rem)/1.2 var(--font-roboto), sans-serif;
+  letter-spacing: -.02em;
+}
+.splash a { padding: .2em .28em; white-space: nowrap; color: inherit; text-decoration: none; }
+.splash a:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.splash span { width: 1px; height: 1.2em; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .splash a { animation: enter 1.1s cubic-bezier(.16,.84,.44,1) both; }
+  .splash a:first-child { --start: -60vw; }
+  .splash a:last-child { --start: 60vw; }
+  @keyframes enter { from { opacity: 0; transform: translateX(var(--start)); } }
+}

@@ -1,6 +1,8 @@
 // Session auth for the CMS. Uses Web Crypto only, so the same code runs in
 // proxy.ts and in route handlers / server components.
 
+import type { Studio } from "./studio";
+
 export const SESSION_COOKIE = "cms_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
@@ -44,26 +46,29 @@ function timingSafeEqual(a: string, b: string): boolean {
 export async function checkPassword(input: unknown): Promise<boolean> {
   const expected = configuredPassword();
   if (!expected || typeof input !== "string") return false;
-  // Compare digests so timing doesn't leak the password length or prefix.
-  const [a, b] = await Promise.all([hmac(`pw:${input}`), hmac(`pw:${expected}`)]);
-  return timingSafeEqual(a, b);
+  const digest = await hmac("pw:" + input);
+  return timingSafeEqual(digest, await hmac("pw:" + expected));
 }
 
-export async function createSessionToken(): Promise<string> {
+export async function createSessionToken(studio: Studio): Promise<string> {
   const expires = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE;
-  const payload = `v1.${expires}`;
+  const payload = `v2.${studio}.${expires}`;
   return `${payload}.${await hmac(payload)}`;
 }
 
-export async function verifySessionToken(token: string | undefined | null): Promise<boolean> {
-  if (!token) return false;
+export async function verifySessionToken(token: string | undefined | null): Promise<Studio | null> {
+  if (!token) return null;
   const parts = token.split(".");
-  if (parts.length !== 3 || parts[0] !== "v1") return false;
-  const expires = Number(parts[1]);
-  if (!Number.isFinite(expires) || expires < Date.now() / 1000) return false;
-  return timingSafeEqual(parts[2], await hmac(`${parts[0]}.${parts[1]}`));
+  const signature = parts.pop();
+  const expiry = Number(parts.at(-1));
+  if (!signature || !Number.isFinite(expiry) || expiry <= Date.now() / 1000) return null;
+  const studio = parts.length === 2 && parts[0] === "v1" ? "end"
+    : parts.length === 3 && parts[0] === "v2" ? parts[1] : null;
+  if (studio !== "end" && studio !== "muttom") return null;
+  if (!configuredPassword()) return null;
+  return timingSafeEqual(signature, await hmac(parts.join("."))) ? studio : null;
 }
 
 export function isPasswordConfigured(): boolean {
-  return configuredPassword() !== null;
+  return Boolean(configuredPassword());
 }

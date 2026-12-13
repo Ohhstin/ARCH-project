@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
-import SplashScreen from "@/components/SplashScreen";
 import { PageTransitionProvider } from "@/components/PageTransition";
 
 const roboto = Roboto({
@@ -22,7 +21,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-white text-black" suppressHydrationWarning>
-        <SplashScreen />
         <PageTransitionProvider>
           <div className="flex flex-1 flex-col">{children}</div>
         </PageTransitionProvider>

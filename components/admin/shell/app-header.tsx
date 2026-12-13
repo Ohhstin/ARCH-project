@@ -1,5 +1,8 @@
 "use client";
 
+import { useStudio } from "@/components/studio-context";
+import { studioPath } from "@/lib/studio";
+
 import { usePathname } from "next/navigation";
 import { ExternalLinkIcon, InfoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +12,7 @@ import { CustomSidebarTrigger } from "./custom-sidebar-trigger";
 import { findNavItem } from "./nav";
 
 export function AppHeader() {
+  const studio = useStudio();
   const pathname = usePathname();
   const item = findNavItem(pathname);
   const sub = item && pathname !== item.path ? "Edit" : undefined;
@@ -23,7 +27,7 @@ export function AppHeader() {
       </div>
       {item?.livePath && (
         <Button variant="outline" size="sm" asChild>
-          <a href={item.livePath} target="_blank" rel="noopener noreferrer">
+          <a href={studioPath(studio, item.livePath)} target="_blank" rel="noopener noreferrer">
             <ExternalLinkIcon /> <span className="hidden sm:inline">Live page</span>
           </a>
         </Button>

@@ -1,5 +1,8 @@
 "use client";
 
+import { useStudio } from "@/components/studio-context";
+import { studioPath, studioNames } from "@/lib/studio";
+
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -20,7 +23,8 @@ function navigationMotion(from: number, to: number) {
 }
 
 function Navigation({ archive = false, active }: { archive?: boolean; active?: string }) {
-  const pathname = usePathname();
+  const studio = useStudio();
+  const pathname = usePathname().replace(/^\/(end|muttom)(?=\/|$)/, "") || "/";
   const search = useSearchParams();
   const navigate = usePageTransition();
   const [panel, setPanel] = useState<"menu" | "filters" | null>(null);
@@ -58,7 +62,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     if (discipline) params.set("discipline", discipline.toLowerCase());
     if (subtype) params.set("type", subtype);
     if (term) params.set("q", term);
-    const url = params.size ? "/?" + params : "/";
+    const url = studioPath(studio) + (params.size ? "?" + params : "");
     if (replace) window.history.replaceState(null, "", url);
     else window.history.pushState(null, "", url);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -70,17 +74,17 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
   }
   return <header className={styles.header}>
     {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
-    <button ref={menuToggle} className={styles.toggle} type="button" aria-label="END Design Labs main menu"
+    <button ref={menuToggle} className={styles.toggle} type="button" aria-label={studioNames[studio] + " main menu"}
       aria-expanded={panel === "menu"} aria-controls="studio-menu" onClick={() => setPanel(panel === "menu" ? null : "menu")}>
-      <span className={styles.wordmark} aria-hidden="true"><strong>END</strong> Design Labs</span>
+      <span className={styles.wordmark} aria-hidden="true">{studio === "end" ? <><strong>END</strong> Design Labs</> : studioNames.muttom}</span>
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
-      {sections.map(([label, href], index) => <Link key={label} href={href} aria-current={href === activePage ? "page" : undefined}
+      {sections.map(([label, href], index) => <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
         onNavigate={event => {
           setPanel(null);
           const motion = navigationMotion(activeIndex, index);
-          if (motion && navigate(href, motion)) event.preventDefault();
+          if (motion && navigate(studioPath(studio, href), motion)) event.preventDefault();
         }}>{label}</Link>)}
     </nav>
     {showFilters && <>

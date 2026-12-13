@@ -5,6 +5,13 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 // (lib/admin-api.ts) so a matcher mistake can never expose writes.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const forwarded = new Headers(request.headers);
+  forwarded.set("x-site-studio", "end");
+  const publicStudio = pathname.split("/")[1];
+  if (publicStudio === "muttom") forwarded.set("x-site-studio", "muttom");
+  if (!pathname.startsWith("/admin") && !pathname.startsWith("/api/admin")) {
+    return NextResponse.next({ request: { headers: forwarded } });
+  }
   const authed = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (pathname === "/admin") {
@@ -22,9 +29,10 @@ export async function proxy(request: NextRequest) {
     login.searchParams.set("next", pathname);
     return NextResponse.redirect(login);
   }
-  return NextResponse.next();
+  forwarded.set("x-site-studio", authed);
+  return NextResponse.next({ request: { headers: forwarded } });
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/((?!_next/|uploads/|favicon.ico).*)"],
 };

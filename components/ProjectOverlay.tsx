@@ -1,5 +1,8 @@
 "use client";
 
+import { useStudio } from "@/components/studio-context";
+import { studioPath } from "@/lib/studio";
+
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import type { Project } from "@/lib/cms-data";
@@ -63,6 +66,7 @@ function ProjectGallery({ project }: { project: Project }) {
 const paragraphs = (text?: string) => (text ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 
 export default function ProjectOverlay({ project, onClose }: { project: Project; onClose?: () => void }) {
+  const studio = useStudio();
   const router = useRouter();
   const embedded = Boolean(onClose);
   const root = useRef<HTMLDivElement>(null);
@@ -79,11 +83,11 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
 
   const close = useCallback(() => {
     if (closing) return;
-    const leave = () => (onClose ? onClose() : router.push("/"));
+    const leave = () => (onClose ? onClose() : router.push(studioPath(studio)));
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return leave();
     setClosing(true);
     window.setTimeout(leave, EXIT_MS);
-  }, [closing, onClose, router]);
+  }, [closing, onClose, router, studio]);
 
   useEffect(() => {
     root.current?.focus({ preventScroll: true });
@@ -104,7 +108,7 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
   }, [embedded]);
 
   function resolveShare(event: MouseEvent<HTMLAnchorElement>, target: string) {
-    const path = "/projects/" + encodeURIComponent(project.sourceSlug || project.id);
+    const path = studioPath(studio, "/projects/" + encodeURIComponent(project.sourceSlug || project.id));
     event.currentTarget.href = target + encodeURIComponent(new URL(path, location.origin).href);
   }
 

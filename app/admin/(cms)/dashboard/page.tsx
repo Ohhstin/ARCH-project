@@ -1,3 +1,5 @@
+import { requestStudio } from "@/lib/request-studio";
+import { studioNames } from "@/lib/studio";
 import Link from "next/link";
 import {
   ArrowRightIcon,
@@ -46,7 +48,7 @@ export default async function DashboardPage() {
     <>
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Overview</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">Projects and people on the END Design Labs website.</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">Projects and people on the {studioNames[await requestStudio()]} website.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
