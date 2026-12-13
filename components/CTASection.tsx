@@ -1,5 +1,6 @@
 "use client";
 
+import { studioContact } from "@/lib/studio-contact";
 import styles from "./PublicFooter.module.css";
 
 export default function CTASection() {
@@ -8,11 +9,11 @@ export default function CTASection() {
       <div className={styles.groups}>
         <details name="studio-contact">
           <summary>Email</summary>
-          <div className={styles.entry}><span>New projects</span><a href="mailto:studio@enddesign.example">studio@enddesign.example</a></div>
+          <div className={styles.entry}><span>New projects</span><a href={`mailto:${studioContact.inquiries}`}>{studioContact.inquiries}</a></div>
         </details>
         <details name="studio-contact">
           <summary>Office</summary>
-          <div className={styles.entry}><span>Kochi</span><address>END Design Labs<br />Kochi, India</address></div>
+          <div className={styles.entry}><address>END Design Labs{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
         </details>
       </div>
       <button className={styles.top} type="button" onClick={() => window.scrollTo({

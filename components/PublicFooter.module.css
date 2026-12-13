@@ -16,6 +16,7 @@
 .entry > span { text-transform: uppercase; }
 .entry a { text-decoration: underline; }
 .entry address { font-style: normal; }
+.addressLine { display: block; }
 @media (min-width: 1025px) {
   .footer { padding: 40px 30px 96px; }
   .groups { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 48px; min-height: 240px; text-align: left; }

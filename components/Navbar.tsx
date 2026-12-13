@@ -1,44 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { usePageTransition } from "./PageTransition";
 import styles from "./Navigation.module.css";
 
 const sections = [
-  ["Projects", "/"], ["News", "/news"], ["About", "/about"], ["Sustainability", "/sustainability"],
-  ["People", "/people"], ["Careers", "/careers"], ["Contact", "#footer"],
+  ["Projects", "/"], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
-const disciplines: Record<string, string[]> = {
-  Architecture: ["Culture", "Education", "Work", "Hospitality", "Residential", "Infrastructure", "Space", "Sports", "Health"],
-  Interiors: [], Landscape: [], Planning: [],
-  Products: ["Lighting", "Furniture", "Consumer Products", "Mobility", "Installations"],
-};
+const disciplines = ["Architecture", "Interiors", "Landscape"];
 const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
 
-function Navigation({ archive = false }: { archive?: boolean }) {
+function navigationMotion(from: number, to: number) {
+  if (from === to) return undefined;
+  if (to === 0) return "studio-projects-in";
+  if (from === 0) return "studio-projects-out";
+  return to > from ? "studio-up" : "studio-down";
+}
+
+function Navigation({ archive = false, active }: { archive?: boolean; active?: string }) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const router = useRouter();
+  const navigate = usePageTransition();
   const [panel, setPanel] = useState<"menu" | "filters" | null>(null);
-  const [expanded, setExpanded] = useState("");
   const [searching, setSearching] = useState(false);
   const [hint, setHint] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const filterToggle = useRef<HTMLButtonElement>(null);
   const showFilters = archive && pathname === "/";
+  const activePage = active ?? pathname;
+  const activeIndex = sections.findIndex(([, href]) => href === activePage);
   const current = search.get("discipline") || "";
   const type = search.get("type") || "";
   const query = search.get("q") || "";
 
   useEffect(() => {
     function dismiss(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setPanel(null); setExpanded(""); setSearching(false); input.current?.blur();
-      }
+      if (event.key !== "Escape") return;
+      setPanel(null);
+      input.current?.blur();
+      if (panel === "menu") menuToggle.current?.focus();
+      if (panel === "filters") filterToggle.current?.focus();
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
-  }, []);
+  }, [panel]);
   useEffect(() => {
     if (!showFilters || searching || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => setHint(value => (value + 1) % hints.length), 2500);
@@ -51,45 +59,44 @@ function Navigation({ archive = false }: { archive?: boolean }) {
     if (subtype) params.set("type", subtype);
     if (term) params.set("q", term);
     const url = params.size ? "/?" + params : "/";
-    if (pathname !== "/") router.push(url);
-    else if (replace) window.history.replaceState(null, "", url);
+    if (replace) window.history.replaceState(null, "", url);
     else window.history.pushState(null, "", url);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  function choose(discipline: string, subtype = "") {
-    update(discipline.toLowerCase() === current && !subtype && !type ? "" : discipline, subtype, "");
-    setPanel(null); setExpanded("");
+  function choose(discipline: string) {
+    update(discipline.toLowerCase() === current && !type ? "" : discipline, "", "");
+    if (panel === "filters") filterToggle.current?.focus();
+    setPanel(null);
   }
   return <header className={styles.header}>
     {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
-    <button className={styles.toggle} aria-label="END Design Labs main menu" aria-expanded={panel === "menu"} aria-controls="studio-menu"
-      onClick={() => setPanel(panel === "menu" ? null : "menu")}>END Design Labs</button>
+    <button ref={menuToggle} className={styles.toggle} type="button" aria-label="END Design Labs main menu"
+      aria-expanded={panel === "menu"} aria-controls="studio-menu" onClick={() => setPanel(panel === "menu" ? null : "menu")}>
+      <span className={styles.wordmark} aria-hidden="true">END Design Labs</span>
+      <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
+    </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
-      {sections.map(([label, href]) => <Link key={label} href={href === "#footer" && pathname.startsWith("/projects/") ? "/contact" : href}
-        onClick={() => setPanel(null)}>{label}</Link>)}
+      {sections.map(([label, href], index) => <Link key={label} href={href} aria-current={href === activePage ? "page" : undefined}
+        onNavigate={event => {
+          setPanel(null);
+          const motion = navigationMotion(activeIndex, index);
+          if (motion && navigate(href, motion)) event.preventDefault();
+        }}>{label}</Link>)}
     </nav>
     {showFilters && <>
-      <button aria-label="Project filters" aria-expanded={panel === "filters"} className={styles.mobileToggle} onClick={() => setPanel(panel === "filters" ? null : "filters")}>
+      <button ref={filterToggle} type="button" aria-label="Project filters" aria-expanded={panel === "filters"} aria-controls="project-filters" className={styles.mobileToggle}
+        onClick={() => setPanel(panel === "filters" ? null : "filters")}>
         {panel === "filters" ? "−" : <span className={styles.funnel} />}
       </button>
-      <div className={styles.filters} data-open={panel === "filters"} onMouseLeave={() => { if (!panel) setExpanded(""); }}>
+      <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
         <div className={styles.disciplines}>
-          {Object.entries(disciplines).map(([name, types]) => <div key={name} className={styles.group}>
-            <button className={styles.discipline} data-current={current === name.toLowerCase()} onFocus={() => { if (!panel) setExpanded(name); }}
-              onMouseEnter={() => { if (!panel) setExpanded(name); }}
-              onClick={() => panel === "filters" && types.length ? setExpanded(expanded === name ? "" : name) : choose(name)}>
-              <span className={styles.sign} aria-hidden="true">{expanded === name ? "−" : "+"}</span>{name}
-            </button>
-            {expanded === name && types.length > 0 && <div className={styles.subtypes}>
-              <button className={styles.all} onClick={() => choose(name)}>View all</button>
-              {types.map(t => <button key={t} aria-pressed={type === t} onClick={() => choose(name,t)}>{t}</button>)}
-            </div>}
-          </div>)}
+          {disciplines.map(name => <button key={name} type="button" className={styles.discipline}
+            aria-pressed={current === name.toLowerCase()} onClick={() => choose(name)}>{name}</button>)}
         </div>
         <label className={styles.search}>
           <span aria-hidden="true" className={styles.lens}/>
           <input ref={input} type="search" value={query} aria-label="Search projects" placeholder={searching ? "Search" : hints[hint]}
-            onFocus={() => {setSearching(true); setExpanded("");}} onBlur={() => setSearching(false)}
+            onFocus={() => setSearching(true)} onBlur={() => setSearching(false)}
             onChange={event => update(current,type,event.target.value,true)}
             onKeyDown={event => { if (event.key === "Enter") {setPanel(null); input.current?.blur();} }} />
         </label>
@@ -97,6 +104,6 @@ function Navigation({ archive = false }: { archive?: boolean }) {
     </>}
   </header>;
 }
-export default function Navbar({ archive = false }: { archive?: boolean; active?: string }) {
-  return <Suspense><Navigation archive={archive} /></Suspense>;
+export default function Navbar(props: { archive?: boolean; active?: string }) {
+  return <Suspense><Navigation {...props} /></Suspense>;
 }

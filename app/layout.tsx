@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import "./globals.css";
 import SplashScreen from "@/components/SplashScreen";
+import { PageTransitionProvider } from "@/components/PageTransition";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -13,8 +14,6 @@ export const metadata: Metadata = {
   description: "Portfolio website for END Design Labs",
 };
 
-import PageTransition from "@/components/PageTransition";
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -24,9 +23,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col bg-white text-black" suppressHydrationWarning>
         <SplashScreen />
-        <PageTransition>
-          {children}
-        </PageTransition>
+        <PageTransitionProvider>
+          <div className="flex flex-1 flex-col">{children}</div>
+        </PageTransitionProvider>
       </body>
     </html>
   );

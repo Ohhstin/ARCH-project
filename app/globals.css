@@ -8,3 +8,38 @@
 body { font-family: var(--font-roboto); }
 .studio-shell { min-height: 100svh; background: white; color: black; }
 .studio-shell :focus-visible { outline: 1px solid #111; outline-offset: 3px; }
+
+:root:active-view-transition .studio-page { view-transition-name: studio-page; }
+:root:active-view-transition-type(studio-projects-out) .studio-page { view-transition-class: studio-projects-out; }
+:root:active-view-transition-type(studio-projects-in) .studio-page { view-transition-class: studio-projects-in; }
+:root:active-view-transition-type(studio-up) .studio-page { view-transition-class: studio-up; }
+:root:active-view-transition-type(studio-down) .studio-page { view-transition-class: studio-down; }
+::view-transition-group(studio-page) { animation: none; }
+
+::view-transition-old(.studio-projects-out) { --studio-travel: 100vw 0; }
+::view-transition-new(.studio-projects-out) { --studio-travel: -100vw 0; }
+::view-transition-old(.studio-projects-in) { --studio-travel: -100vw 0; }
+::view-transition-new(.studio-projects-in) { --studio-travel: 100vw 0; }
+::view-transition-old(.studio-up), ::view-transition-new(.studio-down) { --studio-travel: 0 -100vh; }
+::view-transition-new(.studio-up), ::view-transition-old(.studio-down) { --studio-travel: 0 100vh; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(.studio-projects-in), ::view-transition-old(.studio-projects-out),
+  ::view-transition-old(.studio-up), ::view-transition-old(.studio-down) {
+    animation: studio-slide-out 380ms ease-in-out both, studio-fade-out 130ms ease-out 130ms both;
+  }
+
+  ::view-transition-new(.studio-projects-in), ::view-transition-new(.studio-projects-out),
+  ::view-transition-new(.studio-up), ::view-transition-new(.studio-down) {
+    animation: studio-slide-in 320ms ease-in-out 380ms both, studio-fade-in 100ms linear 380ms both;
+  }
+}
+
+@keyframes studio-slide-out { to { translate: var(--studio-travel); } }
+@keyframes studio-slide-in { from { translate: var(--studio-travel); } }
+@keyframes studio-fade-out { to { opacity: 0; } }
+@keyframes studio-fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}

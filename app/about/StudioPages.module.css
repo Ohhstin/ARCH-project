@@ -2,6 +2,7 @@
 .intro { padding: 64px var(--side) 0; }
 .title { font-size: 55px; font-weight: 400; line-height: 1.14; letter-spacing: normal; margin-bottom: 20px; text-transform: uppercase; }
 .columns { display: grid; gap: 24px; max-width: 1440px; white-space: pre-line; }
+.aboutCopy { display: grid; align-content: start; gap: 16px; max-width: 64ch; line-height: 1.6; }
 .banner { display: block; width: 100%; aspect-ratio: 16 / 8; background: #ddd; margin-top: 60px; }
 .discipline { margin-top: 60px; }
 .sectionHead { margin-inline: var(--side); }
