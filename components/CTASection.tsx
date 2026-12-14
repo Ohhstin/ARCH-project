@@ -3,7 +3,7 @@
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./PublicFooter.module.css";
 
-export default function CTASection({ compact = false }: { compact?: boolean }) {
+export default function CTASection({ compact = false, backToTop = !compact }: { compact?: boolean; backToTop?: boolean }) {
   return (
     <footer id="footer" className={styles.footer} data-compact={compact} tabIndex={-1} aria-label="Contact">
       <div className={styles.groups}>
@@ -24,7 +24,7 @@ export default function CTASection({ compact = false }: { compact?: boolean }) {
           </details>
         ))}
       </div>
-      {!compact && <button className={styles.top} type="button" onClick={() => window.scrollTo({
+      {backToTop && <button className={styles.top} type="button" onClick={() => window.scrollTo({
         top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       })}>Back to top</button>}
     </footer>

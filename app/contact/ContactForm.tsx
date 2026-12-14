@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./Contact.module.css";
 
-const inquiryTypes = ["General", "New project", "Collaboration", "Careers and portfolios"];
+const inquiryTypes = ["New project", "Collaboration", "Careers and portfolios", "General"];
 
 export default function ContactForm() {
   const [draft, setDraft] = useState("");

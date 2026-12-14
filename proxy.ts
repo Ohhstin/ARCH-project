@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const forwarded = new Headers(request.headers);
   forwarded.set("x-site-studio", "end");
   const publicStudio = pathname.split("/")[1];
-  if (publicStudio === "muttom") forwarded.set("x-site-studio", "muttom");
+  if (publicStudio === "muttam") forwarded.set("x-site-studio", "muttom");
   if (!pathname.startsWith("/admin") && !pathname.startsWith("/api/admin")) {
     return NextResponse.next({ request: { headers: forwarded } });
   }

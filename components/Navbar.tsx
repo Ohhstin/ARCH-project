@@ -9,8 +9,9 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePageTransition } from "./PageTransition";
 import styles from "./Navigation.module.css";
 
+const furniturePath = "/furniture";
 const sections = [
-  ["Projects", "/"], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
+  ["Projects", "/"], ["Furniture", furniturePath], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
 const disciplines = ["Architecture", "Interiors", "Landscape"];
 const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
@@ -24,7 +25,7 @@ function navigationMotion(from: number, to: number) {
 
 function Navigation({ archive = false, active }: { archive?: boolean; active?: string }) {
   const studio = useStudio();
-  const pathname = usePathname().replace(/^\/(end|muttom)(?=\/|$)/, "") || "/";
+  const pathname = usePathname().replace(/^\/(end|muttam)(?=\/|$)/, "") || "/";
   const search = useSearchParams();
   const navigate = usePageTransition();
   const [panel, setPanel] = useState<"menu" | "filters" | null>(null);
@@ -35,6 +36,8 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
   const filterToggle = useRef<HTMLButtonElement>(null);
   const showFilters = archive && pathname === "/";
   const activePage = active ?? pathname;
+  const furnitureIndex = sections.findIndex(([, href]) => href === furniturePath);
+  const otherStudio = studio === "end" ? "muttom" : "end";
   const activeIndex = sections.findIndex(([, href]) => href === activePage);
   const current = search.get("discipline") || "";
   const type = search.get("type") || "";
@@ -72,6 +75,18 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     if (panel === "filters") filterToggle.current?.focus();
     setPanel(null);
   }
+  function openSection(event: { preventDefault: () => void }, href: string, index: number) {
+    setPanel(null);
+    const motion = navigationMotion(activeIndex, index);
+    if (motion && navigate(studioPath(studio, href), motion)) event.preventDefault();
+  }
+
+  function switchStudio(event: { preventDefault: () => void }) {
+    setPanel(null);
+    const motion = studio === "end" ? "studio-projects-in" : "studio-projects-out";
+    if (navigate(studioPath(otherStudio), motion)) event.preventDefault();
+  }
+
   return <header className={styles.header}>
     {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
     <button ref={menuToggle} className={styles.toggle} type="button" aria-label={studioNames[studio] + " main menu"}
@@ -80,12 +95,8 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
-      {sections.map(([label, href], index) => <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
-        onNavigate={event => {
-          setPanel(null);
-          const motion = navigationMotion(activeIndex, index);
-          if (motion && navigate(studioPath(studio, href), motion)) event.preventDefault();
-        }}>{label}</Link>)}
+      {sections.map(([label, href], index) => href !== furniturePath && <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
+        onNavigate={event => openSection(event, href, index)}>{label}</Link>)}
     </nav>
     {showFilters && <>
       <button ref={filterToggle} type="button" aria-label="Project filters" aria-expanded={panel === "filters"} aria-controls="project-filters" className={styles.mobileToggle}
@@ -97,11 +108,14 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
           {disciplines.map(name => {
             const destination = name === "Landscape" ? "muttom" : name === "Architecture" ? "end" : studio;
             if (destination !== studio) {
-              return <a key={name} className={styles.discipline} href={studioPath(destination)}>{name}</a>;
+              return <Link key={name} className={styles.discipline} href={studioPath(destination)} onNavigate={switchStudio}>{name}</Link>;
             }
             return <button key={name} type="button" className={styles.discipline}
             aria-pressed={current === name.toLowerCase()} onClick={() => choose(name)}>{name}</button>;
           })}
+          <Link className={styles.discipline}
+            href={studioPath(studio, furniturePath)}
+            onNavigate={event => openSection(event, furniturePath, furnitureIndex)}>Furniture</Link>
         </div>
         <label className={styles.search}>
           <span aria-hidden="true" className={styles.lens}/>

@@ -1,17 +1,20 @@
 "use client";
 
+import { useStudio } from "@/components/studio-context";
+import { studioPath } from "@/lib/studio";
 import type { Employee } from "@/lib/cms-data";
 import { useSectionEditor } from "../editor/use-section-editor";
-import { EditorHeader, FieldSection, InlineField, ListEditor } from "../editor/fields";
+import { EditorHeader, FieldSection, ImageField, InlineField, ListEditor } from "../editor/fields";
 
 export function TeamEditor({ initial }: { initial: Employee[] }) {
+  const studio = useStudio();
   const ed = useSectionEditor("team", initial);
   return (
     <>
       <EditorHeader
         title="People"
         description="Listed on the People page in this order."
-        viewHref="/people"
+        viewHref={studioPath(studio, "/people")}
         dirty={ed.dirty}
         saving={ed.saving}
         onSave={() => ed.save()}
@@ -31,6 +34,8 @@ export function TeamEditor({ initial }: { initial: Employee[] }) {
                 <InlineField label="Name" placeholder="Leave empty to show the role instead" value={m.name} onChange={(name) => update({ ...m, name })} />
                 <InlineField label="Role" placeholder="Lead Architect" value={m.role} onChange={(role) => update({ ...m, role })} />
               </div>
+              <ImageField label="Portrait" aspect="aspect-[3/4]" value={m.imageUrl}
+                onChange={(imageUrl) => update({ ...m, imageUrl })} />
               <InlineField label="Bio" multiline placeholder="Shown when the visitor opens this person." value={m.bio} onChange={(bio) => update({ ...m, bio })} />
             </div>
           )}

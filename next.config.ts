@@ -2,11 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  async redirects() {
+    return [{ source: "/muttom/:path*", destination: "/muttam/:path*", permanent: true }];
+  },
   async rewrites() {
     return [
-      { source: "/:studio(end|muttom)", destination: "/portfolio" },
-      { source: "/:studio(end|muttom)/:page(about|people|contact|careers|news|sustainability|service|portfolio)", destination: "/:page" },
-      { source: "/:studio(end|muttom)/projects/:slug", destination: "/projects/:slug" },
+      { source: "/:studio(end|muttam)", destination: "/portfolio" },
+      { source: "/:studio(end|muttam)/:page(about|people|contact|careers|news|sustainability|service|portfolio|furniture)", destination: "/:page" },
+      { source: "/:studio(end|muttam)/projects/:slug", destination: "/projects/:slug" },
     ];
   },
   images: {

@@ -39,7 +39,7 @@ export default function ContactPage() {
           </div>
           <ContactForm />
         </main>
-        <CTASection />
+        <CTASection backToTop={false} />
       </PageTransition>
     </div>
   );

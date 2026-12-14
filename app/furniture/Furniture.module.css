@@ -1,0 +1,33 @@
+.showcase {
+  width: min(100%, 1500px);
+  min-height: 62svh;
+  margin-inline: auto;
+  padding: clamp(90px, 11vw, 150px) max(5vw, 20px) 64px;
+}
+
+.showcase h1 {
+  margin-bottom: clamp(28px, 5vw, 72px);
+  font-size: clamp(38px, 7vw, 100px);
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #f4f4f4;
+}
+
+.photo img { object-fit: contain; }
+.grid h2 { margin-top: 16px; font-size: 20px; }
+.grid p { margin-top: 6px; max-width: 60ch; color: #555; white-space: pre-line; }
+
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+}

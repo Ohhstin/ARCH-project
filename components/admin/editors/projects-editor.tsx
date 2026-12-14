@@ -46,7 +46,7 @@ import {
 } from "../editor/fields";
 
 /** Disciplines and typologies offered by the website's project filters. */
-const DISCIPLINES = ["architecture", "interiors", "landscape", "planning", "products"];
+const DISCIPLINES = ["architecture", "interiors", "landscape", "planning", "furniture"];
 const TYPOLOGIES = [
   "Culture", "Education", "Work", "Hospitality", "Residential", "Infrastructure", "Space", "Sports",
   "Health", "Mixed-use", "Lighting", "Furniture", "Consumer Products", "Mobility", "Installations",
@@ -214,12 +214,13 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
 // ── Single project ─────────────────────────────────────────────────────────
 
 function DisciplinesField({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const toggle = (d: string) => onChange(value.includes(d) ? value.filter((x) => x !== d) : [...value, d]);
+  const disciplines = [...new Set(value.map(discipline => discipline === "products" ? "furniture" : discipline))];
+  const toggle = (d: string) => onChange(disciplines.includes(d) ? disciplines.filter((x) => x !== d) : [...disciplines, d]);
   return (
-    <FieldRow label="Disciplines" help="Filters on the home page. With none selected, the project is listed under Architecture.">
+    <FieldRow label="Disciplines" help="Furniture entries appear in the Furniture showcase. With none selected, the project is listed under Architecture.">
       <div className="flex flex-wrap gap-2">
         {DISCIPLINES.map((d) => {
-          const on = value.includes(d);
+          const on = disciplines.includes(d);
           return (
             <Button key={d} type="button" variant={on ? "secondary" : "outline"} size="sm" aria-pressed={on} onClick={() => toggle(d)}
               className={cn(on && "ring-1 ring-foreground/20")}>

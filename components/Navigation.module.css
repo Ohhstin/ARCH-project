@@ -41,6 +41,7 @@
  .filters {inset:0 0 0 auto;width:210px;padding:44px 24px 0;z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .18s,visibility .18s;}
  .filters[data-open=true] {transform:none;visibility:visible;}
  .disciplines {flex-direction:column;align-items:stretch;gap:0;}
+ .disciplines a {display:flex;align-items:center;}
  .discipline {min-height:44px;text-align:left;}
  .search {position:relative;top:auto;right:auto;margin:14px 4px;}
  .mobileToggle {display:grid;place-items:center;top:0;right:0;width:max(44px,calc(10vw + 13px));height:44px;}
