@@ -98,7 +98,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     {panel && <button className={styles.backdrop} aria-label="Close menu" onClick={() => setPanel(null)} />}
     <button ref={menuToggle} className={styles.toggle} type="button" aria-label={studioNames[studio] + " main menu"}
       aria-expanded={panel === "menu"} aria-controls="studio-menu" onClick={() => setPanel(panel === "menu" ? null : "menu")}>
-      <span className={styles.wordmark} aria-hidden="true">{studio === "end" ? <><strong>END</strong> Design Labs</> : studioNames.muttom}</span>
+      <span className={styles.wordmark} aria-hidden="true">{studio === "end" ? <><strong>END</strong> Design Labs</> : <span className="malayalam" lang="ml">മുറ്റം</span>}</span>
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">

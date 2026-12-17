@@ -1,0 +1,11 @@
+/* A word drawn twice, letter by letter, so each letter can roll through its own clip. */
+.word {
+  position: relative; display: inline-block; vertical-align: middle;
+  /* Room above for ascenders and below for descenders such as "g". */
+  clip-path: inset(-0.08em -0.2em -0.3em);
+}
+.row { display: flex; width: max-content; white-space: pre; font-weight: 800; letter-spacing: -0.02em; line-height: 0.73; }
+.top { position: relative; }
+.bottom { position: absolute; inset: 0 auto auto 0; }
+.letter { display: block; will-change: transform; }
+.space { display: block; width: 0.26em; }

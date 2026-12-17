@@ -1,0 +1,48 @@
+/* --u is one fluid "rem": 10px at the design width of each breakpoint. */
+.panel, .loader {
+  --u: calc(10 * 100vw / 375);
+  --margin: calc(1.6 * var(--u));
+  --gutter: var(--u);
+  font-family: var(--font-roboto), sans-serif;
+}
+@media (min-width: 768px) { .panel, .loader { --u: calc(10 * 100vw / 768); --margin: calc(2 * var(--u)); } }
+@media (min-width: 1024px) { .panel, .loader { --u: calc(10 * 100vw / 1024); } }
+@media (min-width: 1280px) { .panel, .loader { --u: calc(10 * 100vw / 1440); } }
+
+.panel { position: fixed; inset: 0; z-index: 1000; background: #fff; }
+
+/* Painted below the page (.studio-shell comes later in the DOM), which grows over it. */
+.loader {
+  position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100svh;
+  display: flex; align-items: center; justify-content: center;
+  padding-inline: var(--margin); pointer-events: none; color: #fff;
+}
+
+/* Font size is set in JS so the word spans the width; the extra em leaves room for descenders. */
+.logo { position: relative; display: flex; justify-content: center; width: 100%; padding-block: calc(var(--margin) + 0.22em); line-height: 0; }
+
+.overlay { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+.meta { position: absolute; inset: 0; font-size: calc(1.6 * var(--u)); line-height: 1.1; }
+.grid {
+  position: absolute; left: 0; top: var(--margin); width: 100%; padding-inline: var(--margin);
+  display: grid; grid-template-columns: repeat(6, 1fr); column-gap: var(--gutter);
+}
+.title { grid-column: 1 / -1; }
+.lower { top: auto; bottom: var(--margin); }
+.location { grid-column: span 3; }
+.status { grid-column: span 3; display: flex; justify-content: flex-end; }
+.statusInner { display: flex; flex-direction: column; align-items: flex-start; }
+.mask { overflow: hidden; }
+.line { display: block; will-change: transform; }
+
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(12, 1fr); }
+  .title { grid-column: span 4; }
+  .location, .status { grid-column: span 6; }
+}
+@media (min-width: 1280px) {
+  .lower { top: var(--margin); bottom: auto; }
+  .location { grid-column: 5 / 9; }
+  .status { grid-column: 10 / 13; }
+}
