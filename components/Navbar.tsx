@@ -14,6 +14,8 @@ const sections = [
   ["Projects", "/"], ["Furniture", furniturePath], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
 const disciplines = ["Architecture", "Interiors", "Landscape"];
+// Muttam's archive is filtered by category (a project's Typology) instead.
+const muttamCategories = ["Private Residential", "Residential Communities", "Commercial and Institutional", "Recreational and Public"];
 const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
 
 function navigationMotion(from: number, to: number) {
@@ -75,6 +77,11 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     if (panel === "filters") filterToggle.current?.focus();
     setPanel(null);
   }
+  function chooseCategory(category: string) {
+    update("", category.toLowerCase() === type ? "" : category.toLowerCase(), "");
+    if (panel === "filters") filterToggle.current?.focus();
+    setPanel(null);
+  }
   function openSection(event: { preventDefault: () => void }, href: string, index: number) {
     setPanel(null);
     const motion = navigationMotion(activeIndex, index);
@@ -104,7 +111,11 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
         <span className={styles.filterIcon} aria-hidden="true"><span /><span /><span /></span>
       </button>
       <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
-        <div className={styles.disciplines}>
+        {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>
+          <Link className={styles.discipline} href={studioPath("end")} onNavigate={switchStudio}>Architecture</Link>
+          {muttamCategories.map(name => <button key={name} type="button" className={styles.discipline}
+            aria-pressed={type === name.toLowerCase()} onClick={() => chooseCategory(name)}>{name}</button>)}
+        </div> : <div className={styles.disciplines}>
           {disciplines.map(name => {
             const destination = name === "Landscape" ? "muttom" : name === "Architecture" ? "end" : studio;
             if (destination !== studio) {
@@ -116,7 +127,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
           <Link className={styles.discipline}
             href={studioPath(studio, furniturePath)}
             onNavigate={event => openSection(event, furniturePath, furnitureIndex)}>Furniture</Link>
-        </div>
+        </div>}
         <label className={styles.search}>
           <span aria-hidden="true" className={styles.lens}/>
           <input ref={input} type="search" value={query} aria-label="Search projects" placeholder={searching ? "Search" : hints[hint]}

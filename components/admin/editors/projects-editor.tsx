@@ -48,6 +48,7 @@ import {
 /** Disciplines and typologies offered by the website's project filters. */
 const DISCIPLINES = ["architecture", "interiors", "landscape", "planning", "furniture"];
 const TYPOLOGIES = [
+  "Private Residential", "Residential Communities", "Commercial and Institutional", "Recreational and Public",
   "Culture", "Education", "Work", "Hospitality", "Residential", "Infrastructure", "Space", "Sports",
   "Health", "Mixed-use", "Lighting", "Furniture", "Consumer Products", "Mobility", "Installations",
 ];
