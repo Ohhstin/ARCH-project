@@ -3,7 +3,6 @@
 import { useStudio } from "@/components/studio-context";
 import { studioNames, studioPath, type Studio } from "@/lib/studio";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLinkIcon, LogOutIcon } from "lucide-react";
 import { NavGroup } from "./nav-group";
