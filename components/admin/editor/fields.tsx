@@ -239,13 +239,51 @@ export function SwitchField({
 
 // ── Images ─────────────────────────────────────────────────────────────────
 
-async function uploadImage(file: File): Promise<string | null> {
+// Vercel rejects request bodies over ~4.5 MB before our route runs (a plain
+// "413" with no JSON), so large photos are shrunk in the browser first.
+const SAFE_UPLOAD_BYTES = 3.5 * 1024 * 1024;
+const MAX_EDGE = 2800;
+
+async function shrinkImage(file: File): Promise<File> {
+  if (file.size <= SAFE_UPLOAD_BYTES || file.type === "image/gif") return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.88, 0.78, 0.66]) {
+      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", quality));
+      if (blob && blob.size <= SAFE_UPLOAD_BYTES) {
+        return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+      }
+    }
+  } catch {
+    // fall through and upload the original
+  }
+  return file;
+}
+
+async function uploadImage(original: File): Promise<string | null> {
+  const file = await shrinkImage(original);
   const fd = new FormData();
   fd.append("file", file);
-  const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+  let res: Response;
+  try {
+    res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+  } catch {
+    toast.error("Upload failed", { description: "Could not reach the server. Check your connection." });
+    return null;
+  }
   const body = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    toast.error("Your session expired. Sign in again.");
+    return null;
+  }
   if (!res.ok) {
-    toast.error("Upload failed", { description: body.error ?? res.statusText });
+    const fallback = res.status === 413 ? "That image is too large. Try a smaller one." : res.statusText;
+    toast.error("Upload failed", { description: body.error ?? fallback });
     return null;
   }
   return body.url as string;

@@ -1,6 +1,6 @@
 import { requestStudio } from "./request-studio";
 import type { Studio } from "./studio";
-import { neon } from "@neondatabase/serverless";
+import { createSql } from "./pg-sql";
 import { getProjectType, type ProjectType } from "./project-types";
 import { randomUUID } from "crypto";
 import fs from "fs";
@@ -79,7 +79,7 @@ function hasDb(): boolean {
 }
 
 function getDb() {
-  return neon(process.env.DATABASE_URL!);
+  return createSql();
 }
 
 // ─── Lazy table initialisation (idempotent — safe to call many times) ─────────
@@ -138,6 +138,11 @@ async function ensureEndInit(): Promise<void> {
   await sql`ALTER TABLE employees ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
   await publishConceptStudies(sql);
 
+  // Supabase exposes the public schema over its REST API: with row level
+  // security on and no policies, only this server (direct connection) can use these.
+  for (const t of ["cms_settings", "projects", "employees"]) {
+    await sql`ALTER TABLE ${sql.unsafe(t)} ENABLE ROW LEVEL SECURITY`;
+  }
   _initDone = true;
 }
 
@@ -201,6 +206,9 @@ async function studioDatabase(studio: Studio) {
           ON CONFLICT DO NOTHING`,
       sql`INSERT INTO muttom_settings VALUES ('studio-initialized', '1') ON CONFLICT DO NOTHING`,
     ]);
+    for (const t of ["muttom_projects", "muttom_employees", "muttom_settings"]) {
+      await sql`ALTER TABLE ${sql.unsafe(t)} ENABLE ROW LEVEL SECURITY`;
+    }
     muttomInitialized = true;
   }
   return {
