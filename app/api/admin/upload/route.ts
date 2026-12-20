@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/admin-api";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -43,18 +42,29 @@ export async function POST(req: NextRequest) {
 
   const name = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
-  // Hosted: Vercel Blob (the server's disk is read-only there).
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    const { url } = await put(`cms/${name}`, Buffer.from(bytes), {
-      access: "public",
-      contentType: `image/${ext === "jpg" ? "jpeg" : ext}`,
+  // Hosted: Supabase Storage (free tier), bucket "cms" from the setup SQL.
+  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (supabaseUrl && serviceKey) {
+    const res = await fetch(`${supabaseUrl}/storage/v1/object/cms/${name}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        "Content-Type": `image/${ext === "jpg" ? "jpeg" : ext}`,
+      },
+      body: Buffer.from(bytes),
     });
-    return NextResponse.json({ url }, { status: 201 });
+    if (!res.ok) {
+      console.error("Supabase upload failed:", res.status, await res.text().catch(() => ""));
+      return NextResponse.json({ error: "Could not store the image in Supabase Storage." }, { status: 502 });
+    }
+    return NextResponse.json({ url: `${supabaseUrl}/storage/v1/object/public/cms/${name}` }, { status: 201 });
   }
 
   if (process.env.VERCEL || process.env.NODE_ENV === "production") {
     return NextResponse.json(
-      { error: "Image storage is not set up. Add a Vercel Blob store to this project (it sets BLOB_READ_WRITE_TOKEN), then redeploy." },
+      { error: "Image storage is not set up. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the hosting settings, then redeploy." },
       { status: 503 },
     );
   }
