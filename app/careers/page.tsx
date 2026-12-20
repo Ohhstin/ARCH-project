@@ -11,7 +11,7 @@ export default function Careers() {
         <h1>Careers</h1>
         <section className={styles.offices}>
           <div className={styles.figure} aria-hidden="true" />
-          <h2>END Design Labs · Kochi</h2>
+          <h2>END Design Lab · Kochi</h2>
         </section>
         <section className={styles.jobs}>
           <h2>Open positions</h2>

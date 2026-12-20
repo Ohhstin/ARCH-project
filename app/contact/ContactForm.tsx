@@ -22,7 +22,7 @@ export default function ContactForm() {
     if (value("country")) details.push(`Country: ${value("country")}`);
     if (value("phone")) details.push(`Phone: ${value("phone")}`);
     const body = [...details, "", value("message")].join("\r\n");
-    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | END Design Labs`)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | END Design Lab`)}&body=${encodeURIComponent(body)}`;
     setDraft(mailto);
     window.location.href = mailto;
   }

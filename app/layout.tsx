@@ -15,8 +15,8 @@ const malayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
-  title: "END Design Labs",
-  description: "Portfolio website for END Design Labs",
+  title: "END Design Lab",
+  description: "Portfolio website for END Design Lab",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -7,8 +7,8 @@ import ContactForm from "./ContactForm";
 import styles from "./Contact.module.css";
 
 export const metadata: Metadata = {
-  title: "Contact | END Design Labs",
-  description: "Get in touch with END Design Labs in Thiruvananthapuram.",
+  title: "Contact | END Design Lab",
+  description: "Get in touch with END Design Lab in Thiruvananthapuram.",
 };
 
 export default function ContactPage() {
@@ -25,7 +25,7 @@ export default function ContactPage() {
             <dl className={styles.details}>
               <div>
                 <dt>Studio address</dt>
-                <dd><address>END Design Labs<br />{studioContact.address.map(line => <span key={line}>{line}</span>)}</address></dd>
+                <dd><address>END Design Lab<br />{studioContact.address.map(line => <span key={line}>{line}</span>)}</address></dd>
               </div>
               <div>
                 <dt>General and project inquiries</dt>

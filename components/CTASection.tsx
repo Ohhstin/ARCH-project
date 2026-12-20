@@ -13,16 +13,24 @@ export default function CTASection({ compact = false, backToTop = !compact }: { 
         </details>
         <details name="studio-contact">
           <summary>Office</summary>
-          <div className={styles.entry}><address>END Design Labs{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
+          <div className={styles.entry}><address>END Design Lab{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
         </details>
-        {studioContact.socials.map(({ name, href }) => (
-          <details key={name} name="studio-contact">
-            <summary>{name}</summary>
-            <div className={styles.entry}>
-              <a href={href}>END Design Labs on {name}</a>
-            </div>
-          </details>
-        ))}
+        <details name="studio-contact">
+          <summary>Socials</summary>
+          <div className={`${styles.entry} ${styles.socialEntry}`}>
+            {studioContact.socials.map(({ name, href }) => (
+              <a key={name} href={href}>{name}</a>
+            ))}
+            <details className={styles.whatsapp}>
+              <summary>Whatsapp</summary>
+              <div className={styles.numbers}>
+                {studioContact.whatsapp.map(number => (
+                  <a key={number} href={`https://wa.me/${number.replace(/\D/g, "")}`} aria-label={`WhatsApp ${number}`}>{number}</a>
+                ))}
+              </div>
+            </details>
+          </div>
+        </details>
       </div>
       {backToTop && <button className={styles.top} type="button" onClick={() => window.scrollTo({
         top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

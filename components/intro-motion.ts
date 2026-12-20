@@ -12,7 +12,7 @@ export { gsap };
 
 /** Each studio's name as its wordmark shows it; Muttam's is in Malayalam. */
 export const studioWords: Record<Studio, { text: string; lang: string; className: string }> = {
-  end: { text: "END Design Labs", lang: "en", className: "" },
+  end: { text: "END Design Lab", lang: "en", className: "" },
   muttom: { text: "മുറ്റം", lang: "ml", className: "malayalam" },
 };
 

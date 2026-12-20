@@ -18,7 +18,7 @@ export default async function AboutPage() {
             <h1 className={styles.title}>About</h1>
             <div className={styles.columns}>
               <div className={styles.aboutCopy}>
-                <p>END Design Labs explores the spaces between buildings, landscapes and everyday life.</p>
+                <p>END Design Lab explores the spaces between buildings, landscapes and everyday life.</p>
                 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Integer facilisis efficitur tellus, ac feugiat neque tincidunt sed. Phasellus sit amet libero at nulla placerat accumsan.</p>
               </div>
               <div className={styles.aboutCopy}>
