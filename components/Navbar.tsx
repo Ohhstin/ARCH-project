@@ -88,6 +88,11 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     if (motion && navigate(studioPath(studio, href), motion)) event.preventDefault();
   }
 
+  function sectionLink(label: string, href: string, index: number) {
+    return <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
+      onNavigate={event => openSection(event, href, index)}>{label}</Link>;
+  }
+
   function switchStudio(event: { preventDefault: () => void }) {
     setPanel(null);
     const motion = studio === "end" ? "studio-projects-in" : "studio-projects-out";
@@ -102,8 +107,9 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
-      {sections.map(([label, href], index) => href !== furniturePath && <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
-        onNavigate={event => openSection(event, href, index)}>{label}</Link>)}
+      {sections.map(([label, href], index) => href !== furniturePath && href !== "/contact" && sectionLink(label, href, index))}
+      <Link href={studioPath(otherStudio)} onNavigate={switchStudio}>{studio === "end" ? "Muttam" : "END"}</Link>
+      {sectionLink("Contact", "/contact", sections.findIndex(([, href]) => href === "/contact"))}
     </nav>
     {showFilters && <>
       <button ref={filterToggle} type="button" aria-label="Project filters" aria-expanded={panel === "filters"} aria-controls="project-filters" className={styles.mobileToggle}
@@ -112,7 +118,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
       </button>
       <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
         {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>
-          <Link className={styles.discipline} href={studioPath("end")} onNavigate={switchStudio}>Architecture</Link>
+          <Link className={styles.discipline} href={studioPath("end")} onNavigate={switchStudio}>END Design</Link>
           {muttamCategories.map(name => <button key={name} type="button" className={styles.discipline}
             aria-pressed={type === name.toLowerCase()} onClick={() => chooseCategory(name)}>{name}</button>)}
         </div> : <div className={styles.disciplines}>

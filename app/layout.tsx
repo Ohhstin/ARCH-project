@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_Malayalam, Roboto } from "next/font/google";
 import "./globals.css";
 import { PageTransitionProvider } from "@/components/PageTransition";
+import RefreshToSplash from "@/components/RefreshToSplash";
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-white text-black" suppressHydrationWarning>
+        <RefreshToSplash />
         <PageTransitionProvider>
           <div className="flex flex-1 flex-col">{children}</div>
         </PageTransitionProvider>
