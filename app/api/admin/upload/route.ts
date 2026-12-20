@@ -52,6 +52,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ url }, { status: 201 });
   }
 
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Image storage is not set up. Add a Vercel Blob store to this project (it sets BLOB_READ_WRITE_TOKEN), then redeploy." },
+      { status: 503 },
+    );
+  }
+
   // Local development: write into public/uploads.
   try {
     const dir = path.join(process.cwd(), "public", "uploads");
