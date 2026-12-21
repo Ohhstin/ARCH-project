@@ -1,6 +1,6 @@
 import { requestStudio } from "./request-studio";
 import type { Studio } from "./studio";
-import { createSql } from "./pg-sql";
+import { createSql, d1Configured, type Sql } from "./d1-sql";
 import { getProjectType, type ProjectType } from "./project-types";
 import { randomUUID } from "crypto";
 import fs from "fs";
@@ -72,14 +72,59 @@ function saveLocalData(studio: Studio, data: CmsData): void {
   fs.renameSync(tmp, DATA_FILE);
 }
 
-// ─── Neon client ──────────────────────────────────────────────────────────────
+// ─── Cloudflare D1 ───────────────────────────────────────────────────────────
 
 function hasDb(): boolean {
-  return Boolean(process.env.DATABASE_URL);
+  return d1Configured();
 }
 
 function getDb() {
   return createSql();
+}
+
+// One schema for both studios' tables, so rows copy across column for column.
+function projectsTable(name: string) {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+    id               TEXT PRIMARY KEY,
+    image_url        TEXT NOT NULL DEFAULT '',
+    icon_url         TEXT NOT NULL DEFAULT '',
+    title            TEXT NOT NULL DEFAULT 'Untitled',
+    description      TEXT NOT NULL DEFAULT '',
+    location         TEXT NOT NULL DEFAULT '',
+    featured         INTEGER NOT NULL DEFAULT 0,
+    created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    project_type     TEXT,
+    source_slug      TEXT,
+    client           TEXT,
+    status           TEXT,
+    typology         TEXT,
+    year             TEXT,
+    disciplines      TEXT,
+    discipline_order TEXT,
+    images           TEXT,
+    image_width      INTEGER,
+    image_height     INTEGER,
+    sort_order       INTEGER
+  )`;
+}
+
+function employeesTable(name: string) {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL DEFAULT '',
+    role       TEXT NOT NULL DEFAULT '',
+    bio        TEXT NOT NULL DEFAULT '',
+    image_url  TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    sort_order INTEGER
+  )`;
+}
+
+function settingsTable(name: string) {
+  return `CREATE TABLE IF NOT EXISTS ${name} (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT ''
+  )`;
 }
 
 // ─── Lazy table initialisation (idempotent — safe to call many times) ─────────
@@ -89,60 +134,12 @@ let _initDone = false;
 async function ensureEndInit(): Promise<void> {
   if (!hasDb() || _initDone) return;
   const sql = getDb();
-
-  await sql`
-    CREATE TABLE IF NOT EXISTS cms_settings (
-      key   TEXT PRIMARY KEY,
-      value TEXT NOT NULL DEFAULT ''
-    )
-  `;
-
-  await sql`
-    CREATE TABLE IF NOT EXISTS projects (
-      id          TEXT PRIMARY KEY,
-      image_url   TEXT NOT NULL DEFAULT '',
-      icon_url    TEXT NOT NULL DEFAULT '',
-      title       TEXT NOT NULL DEFAULT 'Untitled',
-      description TEXT NOT NULL DEFAULT '',
-      location    TEXT NOT NULL DEFAULT '',
-      featured    BOOLEAN NOT NULL DEFAULT FALSE,
-      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS project_type TEXT`;
-  // Fields the public site reads that older databases did not store.
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS source_slug TEXT`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS client TEXT`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS status TEXT`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS typology TEXT`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS year TEXT`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS disciplines JSONB`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS discipline_order JSONB`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS images JSONB`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_width INTEGER`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS image_height INTEGER`;
-  await sql`ALTER TABLE projects ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
-
-  await sql`
-    CREATE TABLE IF NOT EXISTS employees (
-      id         TEXT PRIMARY KEY,
-      name       TEXT NOT NULL DEFAULT '',
-      role       TEXT NOT NULL DEFAULT '',
-      bio        TEXT NOT NULL DEFAULT '',
-      image_url  TEXT NOT NULL DEFAULT '',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-
-  await sql`ALTER TABLE employees ADD COLUMN IF NOT EXISTS sort_order INTEGER`;
+  await sql.transaction([
+    sql`${sql.unsafe(settingsTable("cms_settings"))}`,
+    sql`${sql.unsafe(projectsTable("projects"))}`,
+    sql`${sql.unsafe(employeesTable("employees"))}`,
+  ]);
   await publishConceptStudies(sql);
-
-  // Supabase exposes the public schema over its REST API: with row level
-  // security on and no policies, only this server (direct connection) can use these.
-  for (const t of ["cms_settings", "projects", "employees"]) {
-    await sql`ALTER TABLE ${sql.unsafe(t)} ENABLE ROW LEVEL SECURITY`;
-  }
   _initDone = true;
 }
 
@@ -152,37 +149,34 @@ const conceptStudyIds = [
   "rain-tree-square", "hill-terrace-homes", "station-court",
 ];
 
-async function publishConceptStudies(sql: ReturnType<typeof getDb>) {
+const CONCEPT_STUDIES_KEY = "migration:concept-studies-2026-12";
+
+async function publishConceptStudies(sql: Sql) {
+  const applied = await sql`SELECT 1 FROM cms_settings WHERE key = ${CONCEPT_STUDIES_KEY}`;
+  if (applied.length) return;
   const studies = conceptStudyIds.map(id => {
     const project = bundledCmsData.projects.find(entry => entry.id === id);
     if (!project) throw new Error(`Missing bundled concept study: ${id}`);
     return project;
   });
 
-  // Claim this release and insert its projects in one statement. Future CMS
+  // Record the release and insert its projects in one batch. Future CMS
   // edits and deletions remain in effect after the release has been applied.
-  await sql`
-    WITH release AS (
-      INSERT INTO cms_settings (key, value)
-      VALUES ('migration:concept-studies-2026-12', 'applied')
-      ON CONFLICT (key) DO NOTHING
-      RETURNING key
-    )
-    INSERT INTO projects (
-      id, image_url, icon_url, title, description, location, featured,
-      project_type, disciplines, status, typology
-    )
-    SELECT study.id, study."imageUrl", study."iconUrl", study.title,
-      study.description, study.location, study.featured, study."projectType",
-      study.disciplines, study.status, study.typology
-    FROM release CROSS JOIN jsonb_to_recordset(${JSON.stringify(studies)}::jsonb) AS study (
-      id text, "imageUrl" text, "iconUrl" text, title text, description text,
-      location text, featured boolean, "projectType" text,
-      disciplines jsonb, status text, typology text
-    )
-    WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.source_slug = study.id)
-    ON CONFLICT (id) DO NOTHING
-  `;
+  await sql.transaction([
+    sql`INSERT INTO cms_settings (key, value) VALUES (${CONCEPT_STUDIES_KEY}, 'applied')
+        ON CONFLICT (key) DO NOTHING`,
+    ...studies.map(study => sql`
+      INSERT INTO projects (
+        id, image_url, icon_url, title, description, location, featured,
+        project_type, disciplines, status, typology
+      )
+      SELECT ${study.id}, ${study.imageUrl}, ${study.iconUrl}, ${study.title},
+        ${study.description}, ${study.location}, ${study.featured}, ${study.projectType ?? null},
+        ${json(study.disciplines)}, ${study.status ?? null}, ${study.typology ?? null}
+      WHERE NOT EXISTS (SELECT 1 FROM projects WHERE source_slug = ${study.id})
+      ON CONFLICT (id) DO NOTHING
+    `),
+  ]);
 }
 
 let muttomInitialized = false;
@@ -191,24 +185,20 @@ async function studioDatabase(studio: Studio) {
   await ensureEndInit();
   const sql = getDb();
   if (studio === "muttom" && !muttomInitialized) {
-    // Serialize the first snapshot across concurrent requests and server instances.
+    // The first time Muttam is used, it starts as a copy of END's content.
+    // D1 runs the batch as one transaction, so the copy happens once.
+    const notInitialized = sql.unsafe(
+      "WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')",
+    );
     await sql.transaction([
-      sql`SELECT pg_advisory_xact_lock(1496311421)`,
-      sql`CREATE TABLE IF NOT EXISTS muttom_projects (LIKE projects INCLUDING ALL)`,
-      sql`CREATE TABLE IF NOT EXISTS muttom_employees (LIKE employees INCLUDING ALL)`,
-      sql`CREATE TABLE IF NOT EXISTS muttom_settings (LIKE cms_settings INCLUDING ALL)`,
-      sql`INSERT INTO muttom_projects SELECT * FROM projects
-          WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')`,
-      sql`INSERT INTO muttom_employees SELECT * FROM employees
-          WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')`,
-      sql`INSERT INTO muttom_settings SELECT * FROM cms_settings
-          WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')
-          ON CONFLICT DO NOTHING`,
-      sql`INSERT INTO muttom_settings VALUES ('studio-initialized', '1') ON CONFLICT DO NOTHING`,
+      sql`${sql.unsafe(projectsTable("muttom_projects"))}`,
+      sql`${sql.unsafe(employeesTable("muttom_employees"))}`,
+      sql`${sql.unsafe(settingsTable("muttom_settings"))}`,
+      sql`INSERT OR IGNORE INTO muttom_projects SELECT * FROM projects ${notInitialized}`,
+      sql`INSERT OR IGNORE INTO muttom_employees SELECT * FROM employees ${notInitialized}`,
+      sql`INSERT OR IGNORE INTO muttom_settings SELECT * FROM cms_settings ${notInitialized}`,
+      sql`INSERT OR IGNORE INTO muttom_settings (key, value) VALUES ('studio-initialized', '1')`,
     ]);
-    for (const t of ["muttom_projects", "muttom_employees", "muttom_settings"]) {
-      await sql`ALTER TABLE ${sql.unsafe(t)} ENABLE ROW LEVEL SECURITY`;
-    }
     muttomInitialized = true;
   }
   return {
@@ -347,11 +337,20 @@ export async function setHeroImage(url: string): Promise<void> {
   const { sql } = db;
   await sql`
     INSERT INTO ${db.settings} (key, value) VALUES ('heroImage', ${url})
-    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+    ON CONFLICT (key) DO UPDATE SET value = excluded.value
   `;
 }
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
+
+function parseJson(v: unknown) {
+  if (typeof v !== "string" || !v) return undefined;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return undefined;
+  }
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function rowToProject(row: any): Project {
@@ -362,7 +361,7 @@ function rowToProject(row: any): Project {
     title: row.title,
     description: row.description,
     location: row.location,
-    featured: row.featured,
+    featured: Boolean(row.featured),
     ...compact({
       projectType: row.project_type,
       sourceSlug: row.source_slug,
@@ -370,9 +369,9 @@ function rowToProject(row: any): Project {
       status: row.status,
       typology: row.typology,
       year: row.year,
-      disciplines: row.disciplines,
-      disciplineOrder: row.discipline_order,
-      images: row.images,
+      disciplines: parseJson(row.disciplines),
+      disciplineOrder: parseJson(row.discipline_order),
+      images: parseJson(row.images),
       imageWidth: row.image_width,
       imageHeight: row.image_height,
     }),
@@ -393,28 +392,28 @@ function projectUpsert(db: StudioDatabase, p: Project, sortOrder: number | null)
     VALUES (
       ${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured}, ${p.projectType ?? null},
       ${p.sourceSlug ?? null}, ${p.client ?? null}, ${p.status ?? null}, ${p.typology ?? null}, ${p.year ?? null},
-      ${json(p.disciplines)}::jsonb, ${json(p.disciplineOrder)}::jsonb, ${json(p.images)}::jsonb,
+      ${json(p.disciplines)}, ${json(p.disciplineOrder)}, ${json(p.images)},
       ${p.imageWidth ?? null}, ${p.imageHeight ?? null}, ${sortOrder}
     )
     ON CONFLICT (id) DO UPDATE SET
-      image_url        = EXCLUDED.image_url,
-      icon_url         = EXCLUDED.icon_url,
-      title            = EXCLUDED.title,
-      description      = EXCLUDED.description,
-      location         = EXCLUDED.location,
-      featured         = EXCLUDED.featured,
-      project_type     = EXCLUDED.project_type,
-      source_slug      = EXCLUDED.source_slug,
-      client           = EXCLUDED.client,
-      status           = EXCLUDED.status,
-      typology         = EXCLUDED.typology,
-      year             = EXCLUDED.year,
-      disciplines      = EXCLUDED.disciplines,
-      discipline_order = EXCLUDED.discipline_order,
-      images           = EXCLUDED.images,
-      image_width      = EXCLUDED.image_width,
-      image_height     = EXCLUDED.image_height,
-      sort_order       = COALESCE(EXCLUDED.sort_order, ${db.projects}.sort_order)
+      image_url        = excluded.image_url,
+      icon_url         = excluded.icon_url,
+      title            = excluded.title,
+      description      = excluded.description,
+      location         = excluded.location,
+      featured         = excluded.featured,
+      project_type     = excluded.project_type,
+      source_slug      = excluded.source_slug,
+      client           = excluded.client,
+      status           = excluded.status,
+      typology         = excluded.typology,
+      year             = excluded.year,
+      disciplines      = excluded.disciplines,
+      discipline_order = excluded.discipline_order,
+      images           = excluded.images,
+      image_width      = excluded.image_width,
+      image_height     = excluded.image_height,
+      sort_order       = COALESCE(excluded.sort_order, ${db.projects}.sort_order)
     RETURNING *
   `;
 }
@@ -490,7 +489,7 @@ export async function saveProjects(input: unknown): Promise<Project[]> {
   const { sql } = db;
   const ids = projects.map((p) => p.id);
   await sql.transaction([
-    sql`DELETE FROM ${db.projects} WHERE NOT (id = ANY(${ids}::text[]))`,
+    sql`DELETE FROM ${db.projects} WHERE id NOT IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
     ...projects.map((p, i) => projectUpsert(db, p, i)),
   ]);
   return getProjects();
@@ -514,11 +513,11 @@ function employeeUpsert(db: StudioDatabase, e: Employee, sortOrder: number | nul
     INSERT INTO ${db.employees} (id, name, role, bio, image_url, sort_order)
     VALUES (${e.id}, ${e.name}, ${e.role}, ${e.bio}, ${e.imageUrl}, ${sortOrder})
     ON CONFLICT (id) DO UPDATE SET
-      name       = EXCLUDED.name,
-      role       = EXCLUDED.role,
-      bio        = EXCLUDED.bio,
-      image_url  = EXCLUDED.image_url,
-      sort_order = COALESCE(EXCLUDED.sort_order, ${db.employees}.sort_order)
+      name       = excluded.name,
+      role       = excluded.role,
+      bio        = excluded.bio,
+      image_url  = excluded.image_url,
+      sort_order = COALESCE(excluded.sort_order, ${db.employees}.sort_order)
     RETURNING *
   `;
 }
@@ -579,7 +578,7 @@ export async function saveEmployees(input: unknown): Promise<Employee[]> {
   const { sql } = db;
   const ids = employees.map((e) => e.id);
   await sql.transaction([
-    sql`DELETE FROM ${db.employees} WHERE NOT (id = ANY(${ids}::text[]))`,
+    sql`DELETE FROM ${db.employees} WHERE id NOT IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
     ...employees.map((e, i) => employeeUpsert(db, e, i)),
   ]);
   return getEmployees();

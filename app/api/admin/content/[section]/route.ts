@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-api";
 import { saveEmployees, saveProjects } from "@/lib/cms-data";
+import { d1Configured } from "@/lib/d1-sql";
 
 const SAVERS = {
   projects: saveProjects,
@@ -30,12 +31,12 @@ export async function PUT(
     return NextResponse.json({ value: saved });
   } catch (err) {
     console.error(`Failed to save ${section}:`, err);
-    // Without DATABASE_URL the CMS writes data/cms-data.json, which is
+    // Without Cloudflare D1 the CMS writes data/cms-data.json, which is
     // read-only on Vercel. Say so instead of a generic failure.
     const code = (err as NodeJS.ErrnoException)?.code;
-    if (!process.env.DATABASE_URL && (code === "EROFS" || code === "EACCES" || code === "EPERM")) {
+    if (!d1Configured() && (code === "EROFS" || code === "EACCES" || code === "EPERM")) {
       return NextResponse.json(
-        { error: "This server cannot write files. Set DATABASE_URL (Neon) in the hosting environment." },
+        { error: "This server cannot write files. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_API_TOKEN in the hosting environment." },
         { status: 503 },
       );
     }

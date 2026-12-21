@@ -5,8 +5,8 @@ import { requireAdmin } from "@/lib/admin-api";
 import cmsJson from "@/data/cms-data.json";
 
 /**
- * One-time seed endpoint — imports data from the committed cms-data.json into Neon.
- * Hit POST /api/admin/seed once after setting up your DATABASE_URL.
+ * One-time seed endpoint — imports data from the committed cms-data.json into Cloudflare D1.
+ * Hit POST /api/admin/seed once after setting the CLOUDFLARE_* variables.
  * Safe to call multiple times (uses upsert).
  */
 export async function POST(req: NextRequest) {
