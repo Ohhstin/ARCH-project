@@ -6,17 +6,15 @@ import type { Studio } from "./studio";
 export const SESSION_COOKIE = "cms_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-const DEV_PASSWORD = "admin123";
+// Used everywhere, production included, unless CMS_PASSWORD overrides it.
+const DEFAULT_PASSWORD = "admin123";
 
-function configuredPassword(): string | null {
-  const pw = process.env.CMS_PASSWORD;
-  if (pw) return pw;
-  // Never fall back to a known password in production.
-  return process.env.NODE_ENV === "production" ? null : DEV_PASSWORD;
+function configuredPassword(): string {
+  return process.env.CMS_PASSWORD?.trim() || DEFAULT_PASSWORD;
 }
 
 function secret(): string {
-  return process.env.CMS_SECRET || `cms:${configuredPassword() ?? "unset"}`;
+  return process.env.CMS_SECRET || `cms:${configuredPassword()}`;
 }
 
 const enc = new TextEncoder();
@@ -45,7 +43,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 
 export async function checkPassword(input: unknown): Promise<boolean> {
   const expected = configuredPassword();
-  if (!expected || typeof input !== "string") return false;
+  if (typeof input !== "string") return false;
   const digest = await hmac("pw:" + input);
   return timingSafeEqual(digest, await hmac("pw:" + expected));
 }
@@ -65,10 +63,5 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   const studio = parts.length === 2 && parts[0] === "v1" ? "end"
     : parts.length === 3 && parts[0] === "v2" ? parts[1] : null;
   if (studio !== "end" && studio !== "muttom") return null;
-  if (!configuredPassword()) return null;
   return timingSafeEqual(signature, await hmac(parts.join("."))) ? studio : null;
-}
-
-export function isPasswordConfigured(): boolean {
-  return Boolean(configuredPassword());
 }

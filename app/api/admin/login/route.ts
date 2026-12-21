@@ -4,16 +4,9 @@ import {
   SESSION_MAX_AGE,
   checkPassword,
   createSessionToken,
-  isPasswordConfigured,
 } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
-  if (!isPasswordConfigured()) {
-    return NextResponse.json(
-      { error: "CMS_PASSWORD is not set on the server." },
-      { status: 503 },
-    );
-  }
   const body = await req.json().catch(() => ({}));
   if (body?.studio !== "end" && body?.studio !== "muttom") {
     return NextResponse.json({ error: "Choose a studio." }, { status: 400 });
