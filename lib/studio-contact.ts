@@ -1,5 +1,7 @@
 export const studioContact = {
-  inquiries: "designlab@endgroup.org",
+  // studio Muttam has no address of its own yet, so its mail goes to END Design Lab,
+  // with the studio named in the subject.
+  inquiries: { end: "designlab@endgroup.org", muttom: "designlab@endgroup.org" },
   careers: "ventures@endgroup.org",
   whatsapp: ["+91 85890 66620", "+91 94967 02181"],
   instagram: {

@@ -38,6 +38,7 @@ export function EditorHeader({
 }: {
   title: string;
   description?: string;
+  /** Path on the public site, without the studio: it is added here. */
   viewHref?: string;
   dirty: boolean;
   saving: boolean;

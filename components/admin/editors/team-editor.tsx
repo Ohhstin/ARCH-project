@@ -1,20 +1,17 @@
 "use client";
 
-import { useStudio } from "@/components/studio-context";
-import { studioPath } from "@/lib/studio";
 import type { Employee } from "@/lib/cms-data";
 import { useSectionEditor } from "../editor/use-section-editor";
 import { EditorHeader, FieldSection, ImageField, InlineField, ListEditor } from "../editor/fields";
 
 export function TeamEditor({ initial }: { initial: Employee[] }) {
-  const studio = useStudio();
   const ed = useSectionEditor("team", initial);
   return (
     <>
       <EditorHeader
         title="People"
         description="Listed on the People page in this order."
-        viewHref={studioPath(studio, "/people")}
+        viewHref="/people"
         dirty={ed.dirty}
         saving={ed.saving}
         onSave={() => ed.save()}

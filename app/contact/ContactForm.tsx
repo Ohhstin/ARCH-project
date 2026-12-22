@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useStudio } from "@/components/studio-context";
-import { studioNames } from "@/lib/studio";
+import { studioNames, type Studio } from "@/lib/studio";
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./Contact.module.css";
 
@@ -17,7 +17,8 @@ export default function ContactForm() {
     const fields = new FormData(event.currentTarget);
     const value = (name: string) => String(fields.get(name) ?? "").trim();
     const inquiry = value("inquiry");
-    const recipient = inquiry === "Careers and portfolios" ? studioContact.careers : studioContact.inquiries;
+    const chosen = value("studio") as Studio;
+    const recipient = inquiry === "Careers and portfolios" ? studioContact.careers : studioContact.inquiries[chosen];
     const details = [
       `Name: ${value("firstName")} ${value("lastName")}`,
       `Email: ${value("email")}`,
@@ -25,7 +26,7 @@ export default function ContactForm() {
     if (value("country")) details.push(`Country: ${value("country")}`);
     if (value("phone")) details.push(`Phone: ${value("phone")}`);
     const body = [...details, "", value("message")].join("\r\n");
-    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | ${studioNames[studio]}`)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | ${studioNames[chosen]}`)}&body=${encodeURIComponent(body)}`;
     setDraft(mailto);
     window.location.href = mailto;
   }
@@ -34,6 +35,17 @@ export default function ContactForm() {
     <section className={styles.formPanel} aria-labelledby="contact-form-title">
       <h2 id="contact-form-title">Tell us what you need</h2>
       <form className={styles.form} onSubmit={openDraft} onChange={() => setDraft("")}>
+        <fieldset className={styles.inquiry}>
+          <legend>Who is this for?</legend>
+          <div className={styles.choices}>
+            {(["end", "muttom"] as const).map(name => (
+              <label key={name}>
+                <input name="studio" type="radio" value={name} defaultChecked={name === studio} />
+                <span>{studioNames[name]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div className={styles.fields}>
           <label>First name<input name="firstName" autoComplete="given-name" maxLength={80} required /></label>
           <label>Last name<input name="lastName" autoComplete="family-name" maxLength={80} required /></label>

@@ -13,7 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { description: `Get in touch with ${name} in Thiruvananthapuram.` };
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const studio = await requestStudio();
   return (
     <div className="studio-shell">
       <Navbar active="/contact" title="Contact" />
@@ -31,7 +32,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <dt>General and project inquiries</dt>
-                <dd><a href={`mailto:${studioContact.inquiries}`}>{studioContact.inquiries}</a></dd>
+                <dd><a href={`mailto:${studioContact.inquiries[studio]}`}>{studioContact.inquiries[studio]}</a></dd>
               </div>
               <div>
                 <dt>Careers, CVs and portfolios</dt>

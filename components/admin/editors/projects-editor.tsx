@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,6 +34,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { sampleSections } from "@/components/project-story";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useSectionEditor } from "../editor/use-section-editor";
 import {
@@ -42,6 +44,8 @@ import {
   FieldSection,
   GalleryField,
   ImageField,
+  InlineField,
+  ListEditor,
   TextAreaField,
   TextField,
 } from "../editor/fields";
@@ -94,6 +98,54 @@ function DeleteProjectButton({ title, onConfirm, compact }: { title: string; onC
   );
 }
 
+/** Asks for the title and text before a project is added. */
+function NewProjectButton({ busy, onCreate }: { busy: boolean; onCreate: (fields: { title: string; location: string; description: string }) => Promise<void> }) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const value = (name: string) => String(fields.get(name) ?? "").trim();
+    // The form stays open, with its text, if saving fails.
+    await onCreate({ title: value("title"), location: value("location"), description: value("description") });
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button variant="secondary" size="lg"><PlusIcon /> New project</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-lg">
+        <form onSubmit={submit} className="grid gap-4">
+          <AlertDialogHeader>
+            <AlertDialogTitle>New project</AlertDialogTitle>
+            <AlertDialogDescription>
+              It appears first on the home page. Add photos and more text on the next screen.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-title`} className="text-sm font-medium">Title</label>
+            <Input id={`${id}-title`} name="title" required pattern=".*\S.*" title="Enter a title" autoFocus className="h-9" />
+          </div>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-location`} className="text-sm font-medium">Location <span className="font-normal text-muted-foreground">(optional)</span></label>
+            <Input id={`${id}-location`} name="location" placeholder="India, Kochi" className="h-9" />
+          </div>
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-description`} className="text-sm font-medium">Description</label>
+            <Textarea id={`${id}-description`} name="description" rows={6} placeholder="What the project is, and the idea behind it." />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel type="button" disabled={busy}>Cancel</AlertDialogCancel>
+            <Button type="submit" disabled={busy}>{busy ? "Adding…" : "Add project"}</Button>
+          </AlertDialogFooter>
+        </form>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 // ── List ───────────────────────────────────────────────────────────────────
 
 export function ProjectsList({ initial }: { initial: Project[] }) {
@@ -120,14 +172,14 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
     ed.setValue(next);
   }
 
-  async function createProject() {
+  async function createProject(fields: { title: string; location: string; description: string }) {
     if (ed.dirty) {
       toast.warning("Publish or discard your list changes first.");
       return;
     }
     setCreating(true);
     const id = crypto.randomUUID();
-    const draft: Project = { id, title: "New project", description: "", location: "", imageUrl: "", iconUrl: "", featured: false };
+    const draft: Project = { id, ...fields, imageUrl: "", iconUrl: "", featured: false, sections: [] };
     const saved = await ed.save([draft, ...projects]);
     setCreating(false);
     if (saved) router.push(`/admin/projects/${id}`);
@@ -144,9 +196,7 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
         onSave={() => ed.save()}
         onDiscard={ed.discard}
         actions={
-          <Button variant="secondary" size="lg" onClick={createProject} disabled={creating}>
-            <PlusIcon /> New project
-          </Button>
+          <NewProjectButton busy={creating} onCreate={createProject} />
         }
       />
 
@@ -294,6 +344,22 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
             <TextField label="Location" placeholder="India, Kochi" value={p.location} onChange={(location) => set({ location })} />
             <TextField label="Year" placeholder="2024" className="w-32" value={p.year ?? ""} onChange={(year) => set({ year })} />
             <TextAreaField label="Description" help="Shown when the project is open on the home page, and on the About page." rows={6} value={p.description} onChange={(description) => set({ description })} />
+          </FieldSection>
+          <FieldSection title="Sections" description="More titled text, shown one at a time after the description when the project is open. Gallery photos appear beside them in the same order.">
+            <ListEditor
+              items={p.sections ?? sampleSections}
+              onChange={(sections) => set({ sections })}
+              newItem={() => ({ title: "", text: "" })}
+              addLabel="Add section"
+              itemTitle={(section) => section.title}
+              empty="No sections. Visitors see the description only."
+              renderItem={(section, update) => (
+                <>
+                  <InlineField label="Title" placeholder="Materials and light" value={section.title} onChange={(title) => update({ ...section, title })} />
+                  <InlineField label="Text" multiline value={section.text} onChange={(text) => update({ ...section, text })} />
+                </>
+              )}
+            />
           </FieldSection>
         </TabsContent>
 
