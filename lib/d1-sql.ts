@@ -18,11 +18,20 @@ export interface Query extends PromiseLike<Row[]> {
   readonly built: Built;
 }
 
+// Pasted values often carry spaces, quotes or a "Bearer " prefix: drop them.
+function envValue(name: string): string {
+  return (process.env[name] ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/^Bearer\s+/i, "")
+    .trim();
+}
+
 export function d1Configured(): boolean {
   return Boolean(
-    process.env.CLOUDFLARE_ACCOUNT_ID &&
-      process.env.CLOUDFLARE_D1_DATABASE_ID &&
-      process.env.CLOUDFLARE_API_TOKEN,
+    envValue("CLOUDFLARE_ACCOUNT_ID") &&
+      envValue("CLOUDFLARE_D1_DATABASE_ID") &&
+      envValue("CLOUDFLARE_API_TOKEN"),
   );
 }
 
@@ -34,12 +43,12 @@ type D1Response = {
 
 const d1Executor: Executor = async (statements) => {
   const url =
-    `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}` +
-    `/d1/database/${process.env.CLOUDFLARE_D1_DATABASE_ID}/query`;
+    `https://api.cloudflare.com/client/v4/accounts/${envValue("CLOUDFLARE_ACCOUNT_ID")}` +
+    `/d1/database/${envValue("CLOUDFLARE_D1_DATABASE_ID")}/query`;
   const res = await fetch(url, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+      Authorization: `Bearer ${envValue("CLOUDFLARE_API_TOKEN")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

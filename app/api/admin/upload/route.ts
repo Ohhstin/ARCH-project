@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/admin-api";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -42,29 +43,24 @@ export async function POST(req: NextRequest) {
 
   const name = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
-  // Hosted: Supabase Storage (free tier), bucket "cms" from the setup SQL.
-  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (supabaseUrl && serviceKey) {
-    const res = await fetch(`${supabaseUrl}/storage/v1/object/cms/${name}`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${serviceKey}`,
-        apikey: serviceKey,
-        "Content-Type": `image/${ext === "jpg" ? "jpeg" : ext}`,
-      },
-      body: Buffer.from(bytes),
-    });
-    if (!res.ok) {
-      console.error("Supabase upload failed:", res.status, await res.text().catch(() => ""));
-      return NextResponse.json({ error: "Could not store the image in Supabase Storage." }, { status: 502 });
+  // Hosted: Vercel Blob. Connecting a Blob store to the project sets
+  // BLOB_READ_WRITE_TOKEN.
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    try {
+      const blob = await put(`cms/${name}`, Buffer.from(bytes), {
+        access: "public",
+        contentType: `image/${ext === "jpg" ? "jpeg" : ext}`,
+      });
+      return NextResponse.json({ url: blob.url }, { status: 201 });
+    } catch (err) {
+      console.error("Blob upload failed:", err);
+      return NextResponse.json({ error: "Could not store the image in Vercel Blob." }, { status: 502 });
     }
-    return NextResponse.json({ url: `${supabaseUrl}/storage/v1/object/public/cms/${name}` }, { status: 201 });
   }
 
   if (process.env.VERCEL || process.env.NODE_ENV === "production") {
     return NextResponse.json(
-      { error: "Image storage is not set up. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the hosting settings, then redeploy." },
+      { error: "Image storage is not set up. Connect a Vercel Blob store to this project, then redeploy." },
       { status: 503 },
     );
   }
@@ -77,7 +73,7 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("Upload failed:", err);
     return NextResponse.json(
-      { error: "Could not store the image. Set BLOB_READ_WRITE_TOKEN to use Vercel Blob." },
+      { error: "Could not store the image." },
       { status: 500 },
     );
   }
