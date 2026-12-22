@@ -20,6 +20,8 @@
 .items {
   --reader-width: min(90vw, 1440px);
   --card-width: min(74vw, 88svh, 840px);
+  /* Room for the header, caption and footer around a tall photo. */
+  --cover-limit: max(180px, 100svh - 250px);
   position: relative;
   display: flex;
   flex: 1;
@@ -83,11 +85,21 @@
 .cover {
   flex: none;
   width: 100%;
+  position: relative;
   height: var(--cover-height);
   background: #d9d9d9;
   clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
 }
 .item[data-open="true"] .cover { clip-path: inset(0 44% 0 0); }
+/* The photo fills the visible part of the cover, so it moves with the clip. */
+.cover .photo {
+  left: calc((var(--reader-width) - var(--card-width)) / 2) !important;
+  width: var(--card-width) !important;
+  object-fit: cover;
+}
+.item[data-open="true"] .photo { left: 0 !important; width: 56% !important; }
+.item[data-open="true"] .cover[data-photo-only] { clip-path: none; background: none; }
+.item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-fit: contain; }
 .copy {
   position: absolute;
   inset: 0 0 0 56%;
@@ -133,14 +145,24 @@
 
 @media (max-width: 740px) and (orientation: portrait) {
   /* Reserve the text space once, then slide the cover and caption apart. */
-  .card { --text-height: min(35svh, 265px); }
+  .card {
+    --text-height: min(35svh, 265px);
+    /* An open tall photo gives up height so the text and controls stay in view. */
+    --cover-open: min(var(--cover-height), max(140px, 100svh - 230px - var(--text-height) - 36px));
+  }
+  .item[data-open="true"] .cover { height: var(--cover-open); }
+  .item[data-open="true"] .cover[data-photo-only] {
+    height: calc(var(--cover-open) + var(--text-height));
+    margin-bottom: calc(-1 * var(--text-height));
+  }
   .panel { padding-bottom: var(--text-height); }
   .strip { margin-bottom: calc(-1 * var(--text-height)); }
   .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
   .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
   .item[data-open="true"] .cover { clip-path: inset(0); }
+  .item[data-open="true"] .photo { width: 100% !important; }
   .copy {
-    inset: var(--cover-height) 0 auto;
+    inset: var(--cover-open) 0 auto;
     height: var(--text-height);
     padding: 18px 0 0;
     line-height: 1.4;
@@ -181,6 +203,7 @@
   }
   .caption { margin-top: var(--caption-gap); }
   .item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .item[data-open="true"] .photo { width: var(--split) !important; }
   .copy {
     left: var(--split);
     padding-inline: 18px 0;
@@ -202,7 +225,8 @@
   }
   .icon { transition: opacity 180ms ease; }
   .strip, .caption, .trigger, .label { transition: translate var(--expand); }
-  .cover { transition: clip-path var(--expand); }
+  .cover { transition: clip-path var(--expand), height var(--expand); }
+  .photo { transition: left var(--expand), width var(--expand); }
   .copy, .controls { animation: reveal 460ms cubic-bezier(.22, .61, .36, 1) 260ms both; }
   .controls { animation-delay: 320ms; }
   @keyframes reveal {

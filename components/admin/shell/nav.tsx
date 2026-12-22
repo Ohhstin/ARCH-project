@@ -25,7 +25,7 @@ export const navGroups: SidebarNavGroup[] = [
         path: "/admin/projects",
         icon: <FolderKanbanIcon />,
         livePath: "/",
-        liveNote: "Shown in the home page archive, on each project page, in the About page studies and in search and filters.",
+        liveNote: "Shown in the home page archive, in the About page studies and in search and filters.",
       },
       {
         title: "People",

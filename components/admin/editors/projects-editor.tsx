@@ -16,6 +16,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import type { Project } from "@/lib/cms-data";
+import { projectPath } from "@/lib/studio";
 import { PROJECT_TYPES, getProjectType } from "@/lib/project-types";
 import {
   AlertDialog,
@@ -53,17 +54,7 @@ const TYPOLOGIES = [
   "Health", "Mixed-use", "Lighting", "Furniture", "Consumer Products", "Mobility", "Installations",
 ];
 
-const projectPath = (p: Project) => `/projects/${encodeURIComponent(p.sourceSlug || p.id)}`;
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
 
 /** Read an uploaded image's pixel size so the site can reserve its aspect ratio. */
 function measureImage(url: string): Promise<{ width: number; height: number } | null> {
@@ -237,7 +228,7 @@ function DisciplinesField({ value, onChange }: { value: string[]; onChange: (v: 
 function TypologyField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const id = useId();
   return (
-    <FieldRow label="Typology" htmlFor={id} help="Shown as “Typology” on the project page and used by the type filter. Pick a suggestion or type your own.">
+    <FieldRow label="Typology" htmlFor={id} help="Shown as the heading when the project is open on the home page, and used by the type filter. Pick a suggestion or type your own.">
       <Input id={id} list={`${id}-list`} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Culture" className="h-9 max-w-lg" />
       <datalist id={`${id}-list`}>
         {TYPOLOGIES.map((t) => <option key={t} value={t} />)}
@@ -294,20 +285,20 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
           <TabsTrigger value="basic">Basic info</TabsTrigger>
           <TabsTrigger value="classification">Facts &amp; filters</TabsTrigger>
           <TabsTrigger value="media">Media</TabsTrigger>
-          <TabsTrigger value="page">Page</TabsTrigger>
+          <TabsTrigger value="settings">Settings</TabsTrigger>
         </TabsList>
 
         <TabsContent value="basic" className="flex flex-col gap-6">
-          <FieldSection title="Basic info" description="Shown on the archive card, the project page and the About page.">
+          <FieldSection title="Basic info" description="Shown on the home page and the About page.">
             <TextField label="Title" value={p.title} onChange={(title) => set({ title })} />
             <TextField label="Location" placeholder="India, Kochi" value={p.location} onChange={(location) => set({ location })} />
             <TextField label="Year" placeholder="2024" className="w-32" value={p.year ?? ""} onChange={(year) => set({ year })} />
-            <TextAreaField label="Description" help="Shown on the project page and the About page. Searchable from the home page." rows={6} value={p.description} onChange={(description) => set({ description })} />
+            <TextAreaField label="Description" help="Shown when the project is open on the home page, and on the About page." rows={6} value={p.description} onChange={(description) => set({ description })} />
           </FieldSection>
         </TabsContent>
 
         <TabsContent value="classification" className="flex flex-col gap-6">
-          <FieldSection title="Project facts" description="Empty facts are hidden on the project page.">
+          <FieldSection title="Project facts" description="Visitors can search for these on the home page.">
             <TextField label="Client" value={p.client ?? ""} onChange={(client) => set({ client })} />
             <TextField label="Status" placeholder="Completed" value={p.status ?? ""} onChange={(status) => set({ status })} />
             <TypologyField value={p.typology ?? ""} onChange={(typology) => set({ typology })} />
@@ -333,43 +324,16 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
           <FieldSection title="Media">
             <ImageField
               label="Cover"
-              help="Archive card and first panel of the project page. JPEG, PNG, WebP or AVIF, max 10 MB. Its proportions are kept on the site."
+              help="The project's photo on the home page. JPEG, PNG, WebP or AVIF, max 10 MB. Tall photos are cropped to fit the screen."
               aspect="aspect-video"
               value={p.imageUrl}
               onChange={(url) => void setCover(url)}
             />
-            <GalleryField label="Gallery" help="Extra panels on the project page, in this order." value={p.images ?? []} onChange={(images) => set({ images })} />
+            <GalleryField label="Gallery" help="More photos, shown in this order when the project is open on the home page." value={p.images ?? []} onChange={(images) => set({ images })} />
           </FieldSection>
         </TabsContent>
 
-        <TabsContent value="page" className="flex flex-col gap-6">
-          <FieldSection title="Project page">
-            <FieldRow label="Web address" help="Lowercase letters, numbers and dashes. Leave empty to use the project's internal ID.">
-              <div className="flex max-w-lg flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="shrink-0 text-sm text-muted-foreground">/projects/</span>
-                  <Input
-                    value={p.sourceSlug ?? ""}
-                    placeholder={slugify(p.title) || p.id}
-                    onChange={(e) =>
-                      set({
-                        // Keep a trailing dash while typing; the server trims it on save.
-                        sourceSlug:
-                          e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-").replace(/^-/, "") || undefined,
-                      })
-                    }
-                    aria-label="Web address"
-                    className="h-9"
-                  />
-                </div>
-                {!p.sourceSlug && slugify(p.title) && (
-                  <Button type="button" variant="ghost" size="sm" className="self-start text-muted-foreground" onClick={() => set({ sourceSlug: slugify(p.title) })}>
-                    Use “{slugify(p.title)}”
-                  </Button>
-                )}
-              </div>
-            </FieldRow>
-          </FieldSection>
+        <TabsContent value="settings" className="flex flex-col gap-6">
           <FieldSection title="Danger zone">
             <FieldRow label="Delete project" help="Removes the project from the website. This can't be undone.">
               <DeleteProjectButton title={p.title} onConfirm={remove} />

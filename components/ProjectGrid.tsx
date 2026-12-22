@@ -14,9 +14,12 @@ const getSlug = (project: Project) => project.sourceSlug || project.id;
 export default function ProjectGrid({ projects }: { projects: Project[] }) {
   const search = useSearchParams();
   const list = useRef<HTMLUListElement>(null);
-  const [selection, setSelection] = useState<{ slug: string; query: string } | null>(null);
   const query = search.toString();
-  const activeSlug = selection?.query === query ? selection.slug : null;
+  // A link such as /end?project=canal-market opens that project on arrival.
+  const [selection, setSelection] = useState(() => {
+    const slug = search.get("project");
+    return slug ? { slug, query } : null;
+  });
   const discipline = search.get("discipline")?.toLowerCase();
   const type = search.get("type")?.toLowerCase();
   const words = (search.get("q") || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -34,12 +37,15 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     visible.sort((a, b) => (a.disciplineOrder?.[discipline] ?? Infinity) - (b.disciplineOrder?.[discipline] ?? Infinity));
   }
 
+  const selected = selection?.query === query ? selection.slug : null;
+  const activeSlug = visible.some(project => getSlug(project) === selected) ? selected : null;
+
   const loops = visible.length > 1;
   const cards = loops ? [visible[visible.length - 1], ...visible, visible[0]] : visible;
 
   useLayoutEffect(() => {
     const rail = list.current;
-    const first = rail?.children[1] as HTMLElement | undefined;
+    const first = (rail?.querySelector(":scope > [data-open='true']") ?? rail?.children[1]) as HTMLElement | undefined;
     if (rail && loops && first) {
       rail.scrollTo({ left: first.offsetLeft + (first.offsetWidth - rail.clientWidth) / 2, behavior: "instant" });
     }
