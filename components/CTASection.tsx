@@ -11,7 +11,7 @@ export default function CTASection({ compact = false, backToTop = !compact }: { 
       <div className={styles.groups}>
         <details name="studio-contact">
           <summary>Email</summary>
-          <div className={styles.entry}><span>New projects</span><a href={`mailto:${studioContact.inquiries}`}>{studioContact.inquiries}</a></div>
+          <div className={styles.entry}><span>New projects</span><a href={`mailto:${studioContact.inquiries[studio]}`}>{studioContact.inquiries[studio]}</a></div>
         </details>
         <details name="studio-contact">
           <summary>Office</summary>

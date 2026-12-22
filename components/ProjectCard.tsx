@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
-import { sampleStory } from "./project-story";
+import { sampleSections } from "./project-story";
 import styles from "./ProjectArchive.module.css";
 
 interface ProjectCardProps {
@@ -90,8 +90,10 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
   const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
   const stories = [
     { heading: project.typology || project.projectType || "Overview", text: [project.description || "Project description coming soon."] },
-    { heading: "Site and layout", text: sampleStory[0] },
-    { heading: "Materials and light", text: sampleStory[1] },
+    ...(project.sections ?? sampleSections).map(section => ({
+      heading: section.title,
+      text: section.text.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean),
+    })),
   ];
   // Each story sits beside a photo; any further photos get a panel to themselves.
   const panels = open
@@ -122,8 +124,8 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
                 sizes="(max-width: 740px) 90vw, 840px" draggable={false} className={styles.photo} />}
             </div>
             {panel && <div className={styles.copy}>
-              <h2>{panel.heading}</h2>
-              {panel.text.map(text => <p key={text}>{text}</p>)}
+              {panel.heading && <h2>{panel.heading}</h2>}
+              {panel.text.map((text, n) => <p key={n}>{text}</p>)}
             </div>}
           </div>
         ))}

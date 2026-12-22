@@ -9,6 +9,11 @@ import bundledCmsData from "../data/cms-data.json";
 
 // ─── Types (unchanged — no downstream breakage) ───────────────────────────────
 
+export interface ProjectSection {
+  title: string;
+  text: string;
+}
+
 export interface Project {
   id: string;
   imageUrl: string;
@@ -28,6 +33,8 @@ export interface Project {
   typology?: string;
   year?: string;
   images?: string[];
+  /** Titled texts shown after the description. Undefined until first edited. */
+  sections?: ProjectSection[];
 }
 
 export interface Employee {
@@ -104,7 +111,8 @@ function projectsTable(name: string) {
     images           TEXT,
     image_width      INTEGER,
     image_height     INTEGER,
-    sort_order       INTEGER
+    sort_order       INTEGER,
+    sections         TEXT
   )`;
 }
 
@@ -129,6 +137,18 @@ function settingsTable(name: string) {
 
 // ─── Lazy table initialisation (idempotent — safe to call many times) ─────────
 
+/** Add columns introduced after a projects table was first created. */
+async function addMissingColumns(sql: Sql, table: string) {
+  const columns = await sql`SELECT name FROM pragma_table_info(${table})`;
+  if (columns.some(column => column.name === "sections")) return;
+  try {
+    await sql`ALTER TABLE ${sql.unsafe(table)} ADD COLUMN sections TEXT`;
+  } catch (err) {
+    // Another server instance may have added it in the meantime.
+    if (!/duplicate column/i.test(String(err))) throw err;
+  }
+}
+
 let _initDone = false;
 
 async function ensureEndInit(): Promise<void> {
@@ -139,6 +159,7 @@ async function ensureEndInit(): Promise<void> {
     sql`${sql.unsafe(projectsTable("projects"))}`,
     sql`${sql.unsafe(employeesTable("employees"))}`,
   ]);
+  await addMissingColumns(sql, "projects");
   await publishConceptStudies(sql);
   _initDone = true;
 }
@@ -186,7 +207,7 @@ async function studioDatabase(studio: Studio) {
   const sql = getDb();
   if (studio === "muttom" && !muttomInitialized) {
     // The first time studio Muttam is used, it starts as a copy of END's content.
-    // D1 runs the batch as one transaction, so the copy happens once.
+    // D1 runs a batch as one transaction, so the copy happens once.
     const notInitialized = sql.unsafe(
       "WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')",
     );
@@ -194,6 +215,10 @@ async function studioDatabase(studio: Studio) {
       sql`${sql.unsafe(projectsTable("muttom_projects"))}`,
       sql`${sql.unsafe(employeesTable("muttom_employees"))}`,
       sql`${sql.unsafe(settingsTable("muttom_settings"))}`,
+    ]);
+    // SELECT * below needs both projects tables to have the same columns.
+    await addMissingColumns(sql, "muttom_projects");
+    await sql.transaction([
       sql`INSERT OR IGNORE INTO muttom_projects SELECT * FROM projects ${notInitialized}`,
       sql`INSERT OR IGNORE INTO muttom_employees SELECT * FROM employees ${notInitialized}`,
       sql`INSERT OR IGNORE INTO muttom_settings SELECT * FROM cms_settings ${notInitialized}`,
@@ -216,6 +241,14 @@ const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 function textList(v: unknown): string[] {
   if (!Array.isArray(v)) return [];
   return [...new Set(v.map(text).filter(Boolean))];
+}
+
+/** Undefined means never edited, so an emptied list must stay an empty list. */
+function sectionList(v: unknown): ProjectSection[] | undefined {
+  if (!Array.isArray(v)) return undefined;
+  return v
+    .map((raw) => ({ title: text(raw?.title), text: text(raw?.text) }))
+    .filter((section) => section.title || section.text);
 }
 
 function positiveInt(v: unknown): number | undefined {
@@ -288,6 +321,8 @@ export function normalizeProjects(input: unknown): Project[] {
           images: textList(raw.images),
         }),
       };
+      const sections = sectionList(raw.sections);
+      if (sections) project.sections = sections;
       return project;
     });
 }
@@ -354,6 +389,7 @@ function parseJson(v: unknown) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function rowToProject(row: any): Project {
+  const sections = sectionList(parseJson(row.sections));
   return {
     id: row.id,
     imageUrl: row.image_url,
@@ -375,6 +411,7 @@ function rowToProject(row: any): Project {
       imageWidth: row.image_width,
       imageHeight: row.image_height,
     }),
+    ...(sections && { sections }),
   };
 }
 
@@ -387,13 +424,13 @@ function projectUpsert(db: StudioDatabase, p: Project, sortOrder: number | null)
     INSERT INTO ${db.projects} (
       id, image_url, icon_url, title, description, location, featured, project_type,
       source_slug, client, status, typology, year, disciplines, discipline_order, images,
-      image_width, image_height, sort_order
+      image_width, image_height, sort_order, sections
     )
     VALUES (
       ${p.id}, ${p.imageUrl}, ${p.iconUrl}, ${p.title}, ${p.description}, ${p.location}, ${p.featured}, ${p.projectType ?? null},
       ${p.sourceSlug ?? null}, ${p.client ?? null}, ${p.status ?? null}, ${p.typology ?? null}, ${p.year ?? null},
       ${json(p.disciplines)}, ${json(p.disciplineOrder)}, ${json(p.images)},
-      ${p.imageWidth ?? null}, ${p.imageHeight ?? null}, ${sortOrder}
+      ${p.imageWidth ?? null}, ${p.imageHeight ?? null}, ${sortOrder}, ${json(p.sections)}
     )
     ON CONFLICT (id) DO UPDATE SET
       image_url        = excluded.image_url,
@@ -413,7 +450,8 @@ function projectUpsert(db: StudioDatabase, p: Project, sortOrder: number | null)
       images           = excluded.images,
       image_width      = excluded.image_width,
       image_height     = excluded.image_height,
-      sort_order       = COALESCE(excluded.sort_order, ${db.projects}.sort_order)
+      sort_order       = COALESCE(excluded.sort_order, ${db.projects}.sort_order),
+      sections         = excluded.sections
     RETURNING *
   `;
 }
