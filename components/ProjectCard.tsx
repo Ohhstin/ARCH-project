@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import { sampleStory } from "./project-story";
@@ -86,15 +87,20 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     return () => archive.removeEventListener("wheel", wheel);
   }, [open]);
 
-  const panels = open ? [
+  const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
+  const stories = [
     { heading: project.typology || project.projectType || "Overview", text: [project.description || "Project description coming soon."] },
     { heading: "Site and layout", text: sampleStory[0] },
     { heading: "Materials and light", text: sampleStory[1] },
-  ] : null;
+  ];
+  // Each story sits beside a photo; any further photos get a panel to themselves.
+  const panels = open
+    ? Array.from({ length: Math.max(stories.length, photos.length) }, (_, i) => stories[i] ?? null)
+    : null;
 
   return (
     <div className={styles.card}
-      style={{ "--cover-height": `calc(var(--card-width) / ${ratio})` } as CSSProperties}
+      style={{ "--cover-height": `min(calc(var(--card-width) / ${ratio}), var(--cover-limit))` } as CSSProperties}
       onKeyDown={event => {
         if (!open) return;
         if (event.key === "Escape") toggle();
@@ -111,7 +117,10 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
         }}>
         {(panels ?? [null]).map((panel, i) => (
           <div className={styles.panel} key={i}>
-            <div className={styles.cover} aria-hidden="true" />
+            <div className={styles.cover} data-photo-only={(open && !panel) || undefined}>
+              {photos.length > 0 && <Image src={photos[i] ?? photos[0]} alt={photos[i] ? project.title : ""} fill
+                sizes="(max-width: 740px) 90vw, 840px" draggable={false} className={styles.photo} />}
+            </div>
             {panel && <div className={styles.copy}>
               <h2>{panel.heading}</h2>
               {panel.text.map(text => <p key={text}>{text}</p>)}
