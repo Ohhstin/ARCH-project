@@ -185,7 +185,7 @@ async function studioDatabase(studio: Studio) {
   await ensureEndInit();
   const sql = getDb();
   if (studio === "muttom" && !muttomInitialized) {
-    // The first time Muttam is used, it starts as a copy of END's content.
+    // The first time studio Muttam is used, it starts as a copy of END's content.
     // D1 runs the batch as one transaction, so the copy happens once.
     const notInitialized = sql.unsafe(
       "WHERE NOT EXISTS (SELECT 1 FROM muttom_settings WHERE key = 'studio-initialized')",

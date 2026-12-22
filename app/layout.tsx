@@ -3,22 +3,25 @@ import { Noto_Sans_Malayalam, Roboto } from "next/font/google";
 import "./globals.css";
 import { PageTransitionProvider } from "@/components/PageTransition";
 import RefreshToSplash from "@/components/RefreshToSplash";
+import { requestStudio } from "@/lib/request-studio";
+import { studioNames } from "@/lib/studio";
 
 const roboto = Roboto({
   variable: "--font-roboto",
   subsets: ["latin"],
 });
 
-// Only for Muttam's name (മുറ്റം); applied with the .malayalam class.
+// Only for studio Muttam's logo (മുറ്റം); applied with the .malayalam class.
 const malayalam = Noto_Sans_Malayalam({
   variable: "--font-malayalam",
   subsets: ["malayalam"],
 });
 
-export const metadata: Metadata = {
-  title: "END Design Lab",
-  description: "Portfolio website for END Design Lab",
-};
+// Titles come from the Navbar, which follows client-side switches between studios.
+export async function generateMetadata(): Promise<Metadata> {
+  const name = studioNames[await requestStudio()];
+  return { description: `Portfolio website for ${name}` };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

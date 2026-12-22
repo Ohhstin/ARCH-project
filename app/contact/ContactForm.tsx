@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useStudio } from "@/components/studio-context";
+import { studioNames } from "@/lib/studio";
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./Contact.module.css";
 
 const inquiryTypes = ["New project", "Collaboration", "Careers and portfolios", "General"];
 
 export default function ContactForm() {
+  const studio = useStudio();
   const [draft, setDraft] = useState("");
 
   function openDraft(event: FormEvent<HTMLFormElement>) {
@@ -22,7 +25,7 @@ export default function ContactForm() {
     if (value("country")) details.push(`Country: ${value("country")}`);
     if (value("phone")) details.push(`Phone: ${value("phone")}`);
     const body = [...details, "", value("message")].join("\r\n");
-    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | END Design Lab`)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${recipient}?subject=${encodeURIComponent(`${inquiry} | ${studioNames[studio]}`)}&body=${encodeURIComponent(body)}`;
     setDraft(mailto);
     window.location.href = mailto;
   }

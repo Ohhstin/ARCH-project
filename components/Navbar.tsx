@@ -14,7 +14,7 @@ const sections = [
   ["Projects", "/"], ["Furniture", furniturePath], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
 const disciplines = ["Architecture", "Interiors", "Landscape"];
-// Muttam's archive is filtered by category (a project's Typology) instead.
+// studio Muttam's archive is filtered by category (a project's Typology) instead.
 const muttamCategories = ["Private Residential", "Residential Communities", "Commercial and Institutional", "Recreational and Public"];
 const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
 
@@ -108,7 +108,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
       {sections.map(([label, href], index) => href !== furniturePath && href !== "/contact" && sectionLink(label, href, index))}
-      <Link href={studioPath(otherStudio)} onNavigate={switchStudio}>{studio === "end" ? "Muttam" : "END"}</Link>
+      <Link href={studioPath(otherStudio)} onNavigate={switchStudio}>{studio === "end" ? studioNames.muttom : "END"}</Link>
       {sectionLink("Contact", "/contact", sections.findIndex(([, href]) => href === "/contact"))}
     </nav>
     {showFilters && <>
@@ -145,6 +145,14 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     </>}
   </header>;
 }
-export default function Navbar(props: { archive?: boolean; active?: string }) {
-  return <Suspense><Navigation {...props} /></Suspense>;
+/**
+ * Also sets the browser title. Page metadata can't: Next.js reuses it when a link
+ * switches between /end and /muttam, which would leave the other studio's name.
+ */
+export default function Navbar({ title, ...props }: { archive?: boolean; active?: string; title?: string }) {
+  const name = studioNames[useStudio()];
+  return <>
+    <title>{title ? `${title} | ${name}` : name}</title>
+    <Suspense><Navigation {...props} /></Suspense>
+  </>;
 }

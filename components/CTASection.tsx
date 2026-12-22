@@ -1,9 +1,11 @@
 "use client";
 
+import { useStudio } from "@/components/studio-context";
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./PublicFooter.module.css";
 
 export default function CTASection({ compact = false, backToTop = !compact }: { compact?: boolean; backToTop?: boolean }) {
+  const studio = useStudio();
   return (
     <footer id="footer" className={styles.footer} data-compact={compact} tabIndex={-1} aria-label="Contact">
       <div className={styles.groups}>
@@ -13,11 +15,12 @@ export default function CTASection({ compact = false, backToTop = !compact }: { 
         </details>
         <details name="studio-contact">
           <summary>Office</summary>
-          <div className={styles.entry}><address>END Design Lab{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
+          <div className={styles.entry}><address>{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
         </details>
         <details name="studio-contact">
           <summary>Socials</summary>
           <div className={`${styles.entry} ${styles.socialEntry}`}>
+            <a href={studioContact.instagram[studio]}>Instagram</a>
             {studioContact.socials.map(({ name, href }) => (
               <a key={name} href={href}>{name}</a>
             ))}

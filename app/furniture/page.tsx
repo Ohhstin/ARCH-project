@@ -1,17 +1,9 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import CTASection from "@/components/CTASection";
 import PageTransition from "@/components/PageTransition";
 import { getPortfolioProjects } from "@/lib/portfolio";
-import { requestStudio } from "@/lib/request-studio";
-import { studioNames } from "@/lib/studio";
 import styles from "./Furniture.module.css";
-
-export async function generateMetadata(): Promise<Metadata> {
-  const studio = await requestStudio();
-  return { title: `Furniture | ${studioNames[studio]}` };
-}
 
 export default async function FurniturePage() {
   const projects = await getPortfolioProjects();
@@ -21,7 +13,7 @@ export default async function FurniturePage() {
 
   return (
     <div className="studio-shell">
-      <Navbar active="/furniture" />
+      <Navbar active="/furniture" title="Furniture" />
       <PageTransition>
         <main className={styles.showcase}>
           <h1>Furniture</h1>
