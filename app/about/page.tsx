@@ -2,13 +2,15 @@ import Navbar from "@/components/Navbar";
 import CTASection from "@/components/CTASection";
 import PageTransition from "@/components/PageTransition";
 import { getProjects } from "@/lib/cms-data";
+import { requestStudio } from "@/lib/request-studio";
+import { studioNames } from "@/lib/studio";
 import StudioStudies from "./StudioStudies";
 import styles from "./StudioPages.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
-  const projects = await getProjects();
+  const [projects, studio] = await Promise.all([getProjects(), requestStudio()]);
   return (
     <div className="studio-shell">
       <Navbar active="/about" />
@@ -18,7 +20,7 @@ export default async function AboutPage() {
             <h1 className={styles.title}>About</h1>
             <div className={styles.columns}>
               <div className={styles.aboutCopy}>
-                <p>END Design Lab explores the spaces between buildings, landscapes and everyday life.</p>
+                <p>{studioNames[studio]} explores the spaces between buildings, landscapes and everyday life.</p>
                 <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Integer facilisis efficitur tellus, ac feugiat neque tincidunt sed. Phasellus sit amet libero at nulla placerat accumsan.</p>
               </div>
               <div className={styles.aboutCopy}>

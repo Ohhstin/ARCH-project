@@ -21,7 +21,7 @@
 .menu a:hover,.menu a:focus-visible,.menu a[aria-current=page] { color:#000; }
 .filters { z-index:30; position:fixed; inset:0 0 auto; background:#fff; padding:16px 24px 0; }
 .disciplines { display:flex; justify-content:center; gap:clamp(24px,5vw,88px); }
-/* Muttam's five longer labels: tighter, and kept clear of the wordmark and search. */
+/* studio Muttam's five longer labels: tighter, and kept clear of the wordmark and search. */
 .categories { gap:clamp(12px,2.2vw,40px); padding-inline:110px 150px; }
 .discipline,.search input { font-size:12px; text-transform:uppercase; }
 .discipline { padding:6px 4px; line-height:16px; letter-spacing:.025em; color:#6b6b6b; cursor:pointer; }

@@ -2,19 +2,21 @@ import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import CTASection from "@/components/CTASection";
 import PageTransition from "@/components/PageTransition";
+import { requestStudio } from "@/lib/request-studio";
+import { studioNames } from "@/lib/studio";
 import { studioContact } from "@/lib/studio-contact";
 import ContactForm from "./ContactForm";
 import styles from "./Contact.module.css";
 
-export const metadata: Metadata = {
-  title: "Contact | END Design Lab",
-  description: "Get in touch with END Design Lab in Thiruvananthapuram.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const name = studioNames[await requestStudio()];
+  return { description: `Get in touch with ${name} in Thiruvananthapuram.` };
+}
 
 export default function ContactPage() {
   return (
     <div className="studio-shell">
-      <Navbar active="/contact" />
+      <Navbar active="/contact" title="Contact" />
       <PageTransition>
         <main className={styles.layout}>
           <div className={styles.intro}>
@@ -25,7 +27,7 @@ export default function ContactPage() {
             <dl className={styles.details}>
               <div>
                 <dt>Studio address</dt>
-                <dd><address>END Design Lab<br />{studioContact.address.map(line => <span key={line}>{line}</span>)}</address></dd>
+                <dd><address>{studioContact.address.map(line => <span key={line}>{line}</span>)}</address></dd>
               </div>
               <div>
                 <dt>General and project inquiries</dt>
