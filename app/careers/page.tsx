@@ -14,7 +14,7 @@ export default async function Careers() {
         <h1>Careers</h1>
         <section className={styles.offices}>
           <div className={styles.figure} aria-hidden="true" />
-          <h2>{studioNames[studio]} · Kochi</h2>
+          <h2>{studioNames[studio]} · Thiruvananthapuram</h2>
         </section>
         <section className={styles.jobs}>
           <h2>Open positions</h2>

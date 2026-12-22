@@ -20,7 +20,7 @@ export function TeamEditor({ initial }: { initial: Employee[] }) {
         onSave={() => ed.save()}
         onDiscard={ed.discard}
       />
-      <FieldSection title="Kochi studio" aside={<span className="text-sm text-muted-foreground tabular-nums">{ed.value.length}</span>}>
+      <FieldSection title="Thiruvananthapuram studio" aside={<span className="text-sm text-muted-foreground tabular-nums">{ed.value.length}</span>}>
         <ListEditor
           items={ed.value}
           onChange={(team) => ed.setValue(team)}

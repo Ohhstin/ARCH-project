@@ -17,7 +17,7 @@ export default async function ServicePage() {
           <h1 className={styles.title}>People</h1>
           {employees.length > 0 && (
             <section id="kochi" className={styles.team}>
-              <h2>Kochi</h2>
+              <h2>Thiruvananthapuram</h2>
               <PeopleList employees={employees} />
             </section>
           )}
