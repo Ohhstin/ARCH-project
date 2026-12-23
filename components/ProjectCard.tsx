@@ -123,7 +123,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
             <div className={styles.panel} key={i}>
               <div className={styles.cover} data-empty={photos.length === 0 || undefined} data-photo-only={(open && !panel) || undefined}>
                 {photos.length > 0 && <Image src={photos[i] ?? photos[0]} alt={photos[i] ? project.title : ""} fill
-                  sizes="(max-width: 740px) 90vw, 1200px" draggable={false} className={styles.photo}
+                  sizes="(max-width: 740px) 135vw, 1200px" draggable={false} className={styles.photo}
                   onLoad={i === 0 ? event => {
                     const { naturalWidth, naturalHeight } = event.currentTarget;
                     if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });

@@ -20,9 +20,9 @@
 .items {
   --reader-width: min(90vw, 1440px);
   /* Every project is this tall. Its width follows the photo. The first limit
-     leaves room for the header, caption and footer, and the second lets a 16:9
+     leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
-  --cover-height: min(max(180px, 100svh - 250px), 90vw * 9 / 16);
+  --cover-height: min(max(180px, 100svh - 250px), 62vw);
   position: relative;
   display: flex;
   flex: 1;
@@ -47,7 +47,8 @@
 /* Keeps the closed width while the card inside it opens. */
 .slot {
   /* Panoramas stop at the page width and are shown whole. */
-  --card-width: min(var(--cover-height) * var(--ratio), var(--reader-width));
+  --card-width: min(var(--cover-height) * var(--ratio), 94vw, 1440px);
+  --photo-width: var(--card-width);
   display: flex;
   justify-content: center;
   width: var(--card-width);
@@ -68,12 +69,11 @@
   display: flex;
   width: var(--reader-width);
   pointer-events: none;
-  overflow: hidden;
   scrollbar-width: none;
 }
 .item[data-open="true"] .strip {
   pointer-events: auto;
-  overflow-x: auto;
+  overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
 }
@@ -98,8 +98,9 @@
 .cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
-  left: calc((var(--reader-width) - var(--card-width)) / 2) !important;
-  width: var(--card-width) !important;
+  left: calc((var(--reader-width) - var(--photo-width)) / 2) !important;
+  width: var(--photo-width) !important;
+  max-width: none;
   object-fit: contain;
   object-position: 0 100%;
 }
@@ -154,6 +155,13 @@
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
+  /* Cards leave room for part of the project on each side. Wider photos keep the
+     shared height, and the card trims their sides until the project is opened. */
+  .items { --cover-height: min(max(180px, 100svh - 250px), 75vw); }
+  .slot {
+    --photo-width: calc(var(--cover-height) * var(--ratio));
+    --card-width: min(var(--photo-width), 80vw);
+  }
   /* Reserve the text space once, then slide the cover and caption apart. */
   .card {
     --text-height: min(35svh, 265px);
