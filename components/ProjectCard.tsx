@@ -17,9 +17,12 @@ function motion() {
 
 export default function ProjectCard({ project, open, onToggle }: ProjectCardProps) {
   const location = project.location || project.client;
+  const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
+  // Older projects have no saved image size, so read it from the loaded cover.
+  const [loaded, setLoaded] = useState<{ src: string; ratio: number } | null>(null);
   const ratio = project.imageWidth && project.imageHeight
     ? project.imageWidth / project.imageHeight
-    : 16 / 9;
+    : loaded?.src === photos[0] ? loaded.ratio : 1;
   const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
@@ -87,7 +90,6 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     return () => archive.removeEventListener("wheel", wheel);
   }, [open]);
 
-  const photos = [...new Set([project.imageUrl, ...(project.images ?? [])].filter(Boolean))];
   const stories = [
     { heading: project.typology || project.projectType || "Overview", text: [project.description || "Project description coming soon."] },
     ...(project.sections ?? sampleSections).map(section => ({
@@ -101,52 +103,57 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     : null;
 
   return (
-    <div className={styles.card}
-      style={{ "--cover-height": `min(calc(var(--card-width) / ${ratio}), var(--cover-limit))` } as CSSProperties}
-      onKeyDown={event => {
-        if (!open) return;
-        if (event.key === "Escape") toggle();
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-          event.preventDefault();
-          move(event.key === "ArrowRight" ? 1 : -1);
-        }
-      }}>
-      <div ref={strip} className={styles.strip}
-        role={open ? "region" : undefined} aria-label={open ? project.title : undefined}
-        onScroll={event => {
-          const el = event.currentTarget;
-          if (open && el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+    <div className={styles.slot} style={{ "--ratio": ratio } as CSSProperties}>
+      <div className={styles.card}
+        onKeyDown={event => {
+          if (!open) return;
+          if (event.key === "Escape") toggle();
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            move(event.key === "ArrowRight" ? 1 : -1);
+          }
         }}>
-        {(panels ?? [null]).map((panel, i) => (
-          <div className={styles.panel} key={i}>
-            <div className={styles.cover} data-photo-only={(open && !panel) || undefined}>
-              {photos.length > 0 && <Image src={photos[i] ?? photos[0]} alt={photos[i] ? project.title : ""} fill
-                sizes="(max-width: 740px) 90vw, 840px" draggable={false} className={styles.photo} />}
+        <div ref={strip} className={styles.strip}
+          role={open ? "region" : undefined} aria-label={open ? project.title : undefined}
+          onScroll={event => {
+            const el = event.currentTarget;
+            if (open && el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          }}>
+          {(panels ?? [null]).map((panel, i) => (
+            <div className={styles.panel} key={i}>
+              <div className={styles.cover} data-empty={photos.length === 0 || undefined} data-photo-only={(open && !panel) || undefined}>
+                {photos.length > 0 && <Image src={photos[i] ?? photos[0]} alt={photos[i] ? project.title : ""} fill
+                  sizes="(max-width: 740px) 90vw, 1200px" draggable={false} className={styles.photo}
+                  onLoad={i === 0 ? event => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });
+                  } : undefined} />}
+              </div>
+              {panel && <div className={styles.copy}>
+                {panel.heading && <h2>{panel.heading}</h2>}
+                {panel.text.map((text, n) => <p key={n}>{text}</p>)}
+              </div>}
             </div>
-            {panel && <div className={styles.copy}>
-              {panel.heading && <h2>{panel.heading}</h2>}
-              {panel.text.map((text, n) => <p key={n}>{text}</p>)}
-            </div>}
-          </div>
-        ))}
-      </div>
-      <div className={styles.caption}>
-        <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
-          aria-label={project.title} onClick={toggle}>
-          <span className={styles.icon} data-logo={Boolean(project.iconUrl) || undefined} aria-hidden="true">
-            {project.iconUrl && <Image src={project.iconUrl} alt="" fill sizes="40px" draggable={false} />}
-          </span>
-          <span className={styles.label}>
-            <span className={styles.title}>{project.title}</span>
-            {location && <span className={styles.place}>{location}</span>}
-          </span>
-        </button>
-        {panels && <div className={styles.controls}>
-          <button type="button" aria-label="Previous section" aria-disabled={index === 0} onClick={() => move(-1)}><ArrowLeft /></button>
-          <span aria-live="polite">{index + 1} / {panels.length}</span>
-          <button type="button" aria-label="Next section" aria-disabled={index === panels.length - 1} onClick={() => move(1)}><ArrowRight /></button>
-          <button type="button" aria-label="Close project" onClick={toggle}><X /></button>
-        </div>}
+          ))}
+        </div>
+        <div className={styles.caption}>
+          <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
+            aria-label={project.title} onClick={toggle}>
+            <span className={styles.icon} data-logo={Boolean(project.iconUrl) || undefined} aria-hidden="true">
+              {project.iconUrl && <Image src={project.iconUrl} alt="" fill sizes="40px" draggable={false} />}
+            </span>
+            <span className={styles.label}>
+              <span className={styles.title}>{project.title}</span>
+              {location && <span className={styles.place}>{location}</span>}
+            </span>
+          </button>
+          {panels && <div className={styles.controls}>
+            <button type="button" aria-label="Previous section" aria-disabled={index === 0} onClick={() => move(-1)}><ArrowLeft /></button>
+            <span aria-live="polite">{index + 1} / {panels.length}</span>
+            <button type="button" aria-label="Next section" aria-disabled={index === panels.length - 1} onClick={() => move(1)}><ArrowRight /></button>
+            <button type="button" aria-label="Close project" onClick={toggle}><X /></button>
+          </div>}
+        </div>
       </div>
     </div>
   );

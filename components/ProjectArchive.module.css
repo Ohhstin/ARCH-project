@@ -19,16 +19,17 @@
 
 .items {
   --reader-width: min(90vw, 1440px);
-  --card-width: min(74vw, 88svh, 840px);
-  /* Room for the header, caption and footer around a tall photo. */
-  --cover-limit: max(180px, 100svh - 250px);
+  /* Every project is this tall. Its width follows the photo. The first limit
+     leaves room for the header, caption and footer, and the second lets a 16:9
+     photo fit across a narrow screen. */
+  --cover-height: min(max(180px, 100svh - 250px), 90vw * 9 / 16);
   position: relative;
   display: flex;
   flex: 1;
   align-items: center;
   gap: 5vw;
   margin: 0;
-  padding: 64px calc((100% - var(--card-width)) / 2) 28px;
+  padding: 64px 50% 28px;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -36,16 +37,20 @@
   list-style: none;
 }
 
+.items[data-loops="false"] { justify-content: center; padding-inline: 0; }
 .items::-webkit-scrollbar { display: none; }
 .items[data-reading="true"] { overflow-x: hidden; }
 /* ProjectGrid moves the rail for horizontal swipes so they can land on a card. */
 .items[data-reading="false"] { touch-action: pan-y pinch-zoom; }
 
-.item {
-  flex: 0 0 var(--card-width);
-  min-width: 0;
+.item { flex: none; }
+/* Keeps the closed width while the card inside it opens. */
+.slot {
+  /* Panoramas stop at the page width and are shown whole. */
+  --card-width: min(var(--cover-height) * var(--ratio), var(--reader-width));
   display: flex;
   justify-content: center;
+  width: var(--card-width);
 }
 .items[data-reading="true"] .item[inert] .card { translate: 18vw 0; opacity: 0; }
 .item:has(~ [data-open="true"]) .card { translate: -18vw 0; }
@@ -87,19 +92,20 @@
   width: 100%;
   position: relative;
   height: var(--cover-height);
-  background: #d9d9d9;
   clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
 }
 .item[data-open="true"] .cover { clip-path: inset(0 44% 0 0); }
+.cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
   left: calc((var(--reader-width) - var(--card-width)) / 2) !important;
   width: var(--card-width) !important;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: 0 100%;
 }
-.item[data-open="true"] .photo { left: 0 !important; width: 56% !important; }
-.item[data-open="true"] .cover[data-photo-only] { clip-path: none; background: none; }
-.item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-fit: contain; }
+.item[data-open="true"] .photo { left: 0 !important; width: 56% !important; object-position: 0 0; }
+.item[data-open="true"] .cover[data-photo-only] { clip-path: none; }
+.item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-position: 50% 50%; }
 .copy {
   position: absolute;
   inset: 0 0 0 56%;
@@ -124,7 +130,8 @@
 }
 .copy p + p { margin-top: 1em; }
 .caption, .trigger, .controls { display: flex; align-items: center; }
-.caption { width: 100%; justify-content: space-between; margin-top: 16px; }
+/* A fixed height keeps the photos level when a long title wraps. */
+.caption { width: 100%; height: 34px; align-items: flex-start; justify-content: space-between; margin-top: 16px; }
 .trigger { min-width: 0; cursor: pointer; text-align: left; }
 .trigger[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0; }
 .controls { height: 30px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; gap: 6px; }
@@ -141,6 +148,7 @@
 .empty { position: absolute; top: 110px; inset-inline: 20px; text-align: center; font-size: 14px; }
 
 @media (min-width: 1025px) {
+  .caption { height: 50px; }
   .title { font-size: 18px; }
   .place { margin-top: 6px; font-size: 15px; }
 }

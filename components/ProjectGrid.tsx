@@ -8,6 +8,9 @@ import styles from "./ProjectArchive.module.css";
 
 // Spring stiffness of the rail: higher values settle on a card sooner.
 const GLIDE_RATE = 5.5;
+// Repeated cards on each side of the rail, so narrow cards still fill the page
+// on both sides when the rail wraps around.
+const LOOP_COPIES = 3;
 
 const getSlug = (project: Project) => project.sourceSlug || project.id;
 
@@ -41,11 +44,13 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
   const activeSlug = visible.some(project => getSlug(project) === selected) ? selected : null;
 
   const loops = visible.length > 1;
-  const cards = loops ? [visible[visible.length - 1], ...visible, visible[0]] : visible;
+  const copies = loops ? LOOP_COPIES : 0;
+  const cards = Array.from({ length: visible.length + copies * 2 }, (_, i) =>
+    visible[(i - copies + visible.length * copies) % visible.length]);
 
   useLayoutEffect(() => {
     const rail = list.current;
-    const first = (rail?.querySelector(":scope > [data-open='true']") ?? rail?.children[1]) as HTMLElement | undefined;
+    const first = (rail?.querySelector(":scope > [data-open='true']") ?? rail?.children[LOOP_COPIES]) as HTMLElement | undefined;
     if (rail && loops && first) {
       rail.scrollTo({ left: first.offsetLeft + (first.offsetWidth - rail.clientWidth) / 2, behavior: "instant" });
     }
@@ -57,35 +62,36 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     const rail = container;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    let start = 0;
+    // Cards share one height but not one width, so each has its own center.
+    let centers: number[] = [];
     let period = 0;
     let stride = 0;
     let pageWidth = 0;
     function measure() {
-      const first = rail.children[1] as HTMLElement;
-      const copy = rail.lastElementChild as HTMLElement;
       pageWidth = rail.clientWidth;
-      start = first.offsetLeft + (first.offsetWidth - pageWidth) / 2;
-      period = copy.offsetLeft - first.offsetLeft;
-      stride = period / (rail.childElementCount - 2);
+      const all = Array.from(rail.children as HTMLCollectionOf<HTMLElement>,
+        card => card.offsetLeft + (card.offsetWidth - pageWidth) / 2);
+      centers = all.slice(LOOP_COPIES, -LOOP_COPIES);
+      period = all[all.length - LOOP_COPIES] - centers[0];
+      stride = period / centers.length;
     }
     measure();
     const observer = new ResizeObserver(() => {
       // Hold the current card in the center when the layout changes size.
       const card = Math.round(cardAt(target));
-      const before = [start, stride];
+      const before = [...centers, period].join();
       measure();
-      if (!stride || (start === before[0] && stride === before[1])) return;
+      if (!stride || [...centers, period].join() === before) return;
       position = target = centerOf(card);
       velocity = 0;
       rail.scrollLeft = wrap(position);
     });
     observer.observe(rail);
-    observer.observe(rail.children[1]);
+    for (const card of rail.children) observer.observe(card);
 
     function wrap(position: number) {
       // Wrap halfway between cards so the selected card is always a real one.
-      const lower = start - stride / 2;
+      const lower = (centerOf(-1) + centerOf(0)) / 2;
       if (!period || (position >= lower && position < lower + period)) return position;
       return lower + ((position - lower) % period + period) % period;
     }
@@ -99,8 +105,22 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     let pressed = false;
     let idle: ReturnType<typeof setTimeout>;
 
-    const cardAt = (offset: number) => (offset - start) / stride;
-    const centerOf = (card: number) => start + card * stride;
+    // Card numbers keep counting past either end of the list, one lap per period.
+    function centerOf(card: number) {
+      const lap = Math.floor(card / centers.length);
+      return centers[card - lap * centers.length] + lap * period;
+    }
+
+    // The fractional card number at a scroll offset.
+    function cardAt(offset: number) {
+      const lap = Math.floor((offset - centers[0]) / period);
+      const within = offset - lap * period;
+      let card = 0;
+      while (card < centers.length - 1 && centers[card + 1] <= within) card++;
+      const from = centers[card];
+      const to = centers[card + 1] ?? centers[0] + period;
+      return lap * centers.length + card + (within - from) / (to - from);
+    }
 
     function glide(now: number) {
       const elapsed = Math.max(0, Math.min(48, now - lastFrame)) / 1000;
@@ -298,9 +318,9 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
 
   return (
     <section id="projects" aria-label="Projects" className={styles.archive}>
-      <ul className={styles.items} ref={list} data-reading={Boolean(activeSlug)}>
+      <ul className={styles.items} ref={list} data-reading={Boolean(activeSlug)} data-loops={loops}>
         {cards.map((project, index) => {
-          const copy = loops && (index === 0 || index === cards.length - 1);
+          const copy = index < copies || index >= cards.length - copies;
           const slug = getSlug(project);
           const open = !copy && slug === activeSlug;
           return (
