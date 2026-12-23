@@ -34,10 +34,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { sampleSections } from "@/components/project-story";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useSectionEditor } from "../editor/use-section-editor";
+import { PagesEditor } from "./pages-editor";
 import {
   EditorHeader,
   FieldRow,
@@ -45,8 +45,6 @@ import {
   GalleryField,
   ImageField,
   ImageInput,
-  InlineField,
-  ListEditor,
   TextAreaField,
   TextField,
 } from "../editor/fields";
@@ -347,6 +345,7 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
       <Tabs defaultValue="basic" className="gap-6">
         <TabsList>
           <TabsTrigger value="basic">Basic info</TabsTrigger>
+          <TabsTrigger value="pages">Pages</TabsTrigger>
           <TabsTrigger value="classification">Facts &amp; filters</TabsTrigger>
           <TabsTrigger value="media">Media</TabsTrigger>
           <TabsTrigger value="settings">Settings</TabsTrigger>
@@ -360,22 +359,10 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
             <TextAreaField label="Description" help="Shown when the project is open on the home page, and on the About page." rows={6} value={p.description} onChange={(description) => set({ description })} />
             <ImageField logo label="Logo" help="Shown beside the title on the home page. A square PNG with a clear background works best. SVG files are not accepted." value={p.iconUrl} onChange={(iconUrl) => set({ iconUrl })} />
           </FieldSection>
-          <FieldSection title="Sections" description="More titled text, shown one at a time after the description when the project is open. Gallery photos appear beside them in the same order.">
-            <ListEditor
-              items={p.sections ?? sampleSections}
-              onChange={(sections) => set({ sections })}
-              newItem={() => ({ title: "", text: "" })}
-              addLabel="Add section"
-              itemTitle={(section) => section.title}
-              empty="No sections. Visitors see the description only."
-              renderItem={(section, update) => (
-                <>
-                  <InlineField label="Title" placeholder="Materials and light" value={section.title} onChange={(title) => update({ ...section, title })} />
-                  <InlineField label="Text" multiline value={section.text} onChange={(text) => update({ ...section, text })} />
-                </>
-              )}
-            />
-          </FieldSection>
+        </TabsContent>
+
+        <TabsContent value="pages" className="flex flex-col gap-6">
+          <PagesEditor project={p} onChange={(sections) => set({ sections })} />
         </TabsContent>
 
         <TabsContent value="classification" className="flex flex-col gap-6">
@@ -410,7 +397,7 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
               value={p.imageUrl}
               onChange={(url) => void setCover(url)}
             />
-            <GalleryField label="Gallery" help="More photos, shown in this order when the project is open on the home page." value={p.images ?? []} onChange={(images) => set({ images })} />
+            <GalleryField label="Gallery" help="More photos. Choose where each one goes under Pages. Photos you don't place get a page of their own at the end." value={p.images ?? []} onChange={(images) => set({ images })} />
           </FieldSection>
         </TabsContent>
 
