@@ -22,7 +22,7 @@
   /* Every project is this tall. Its width follows the photo. The first limit
      leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
-  --cover-height: min(max(180px, 100svh - 250px), 62vw);
+  --cover-height: min(max(180px, 100svh - 260px), 62vw);
   position: relative;
   display: flex;
   flex: 1;
@@ -118,11 +118,11 @@
   white-space: pre-line;
 }
 .copy h2 {
-  font-size: 12px;
-  letter-spacing: .06em;
+  font-size: 16px;
+  line-height: 1.1;
   color: #666;
   text-transform: uppercase;
-  margin-bottom: 1.35em;
+  margin-bottom: .6em;
 }
 .panel:first-child p {
   font-size: clamp(21px, 2.2vw, 36px);
@@ -132,7 +132,7 @@
 .copy p + p { margin-top: 1em; }
 .caption, .trigger, .controls { display: flex; align-items: center; }
 /* A fixed height keeps the photos level when a long title wraps. */
-.caption { width: 100%; height: 34px; align-items: flex-start; justify-content: space-between; margin-top: 16px; }
+.caption { width: 100%; height: 44px; align-items: flex-start; justify-content: space-between; margin-top: 16px; }
 .trigger { min-width: 0; cursor: pointer; text-align: left; }
 .trigger[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0; }
 .controls { height: 30px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; gap: 6px; }
@@ -140,33 +140,32 @@
 .controls button[aria-disabled="true"] { color: #aaa; cursor: default; }
 .controls svg { width: 21px; stroke-width: 1.4; }
 .controls button:last-child { margin-left: 20px; margin-right: -10px; }
-.icon { position: relative; display: block; flex: none; width: 30px; height: 30px; background: #d9d9d9; }
+.icon { position: relative; display: block; flex: none; width: 42px; height: 42px; background: #d9d9d9; }
 .icon[data-logo] { background: none; }
 .icon img { object-fit: contain; }
 .label { display: block; margin-left: 12px; }
-.title { display: block; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
+.title { display: block; font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
 .place { display: block; color: #767676; font-size: 11px; line-height: 1.5; text-transform: uppercase; }
 .empty { position: absolute; top: 110px; inset-inline: 20px; text-align: center; font-size: 14px; }
 
 @media (min-width: 1025px) {
-  .caption { height: 50px; }
-  .title { font-size: 18px; }
+  .caption { height: 58px; }
   .place { margin-top: 6px; font-size: 15px; }
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
   /* Cards leave room for part of the project on each side. Wider photos keep the
      shared height, and the card trims their sides until the project is opened. */
-  .items { --cover-height: min(max(180px, 100svh - 250px), 75vw); }
+  .items { --cover-height: min(max(180px, 100svh - 260px), 75vw); }
   .slot {
     --photo-width: calc(var(--cover-height) * var(--ratio));
     --card-width: min(var(--photo-width), 80vw);
   }
   /* Reserve the text space once, then slide the cover and caption apart. */
   .card {
-    --text-height: min(35svh, 265px);
-    /* An open tall photo gives up height so the text and controls stay in view. */
-    --cover-open: min(var(--cover-height), max(140px, 100svh - 230px - var(--text-height) - 36px));
+    --text-height: min(28svh, 210px);
+    /* An open photo grows to the full width when the text and controls still fit. */
+    --cover-open: min(var(--reader-width), max(140px, 100svh - 240px - var(--text-height) - 25px));
   }
   .item[data-open="true"] .cover { height: var(--cover-open); }
   .item[data-open="true"] .cover[data-photo-only] {
@@ -178,7 +177,7 @@
   .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
   .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
   .item[data-open="true"] .cover { clip-path: inset(0); }
-  .item[data-open="true"] .photo { width: 100% !important; }
+  .item[data-open="true"] .photo { width: 100% !important; object-position: 50% 100%; }
   .copy {
     inset: var(--cover-open) 0 auto;
     height: var(--text-height);
@@ -187,8 +186,9 @@
     font-size: 15px;
   }
   .copy h2 { margin-bottom: 10px; }
-  .icon { position: absolute; }
-  .label { margin: 0; translate: 42px 0; }
+  .icon { position: absolute; width: 36px; height: 36px; }
+  .title { font-size: 17px; }
+  .label { margin: 0; translate: 48px 0; }
   .item[data-open="true"] .icon { opacity: 0; }
   .item[data-open="true"] .label { translate: 0; }
   .item[data-open="true"] .trigger { max-width: calc(90vw - 166px); }
@@ -228,6 +228,8 @@
     font-size: 14px;
     line-height: 1.35;
   }
+  .icon { width: 36px; height: 36px; }
+  .title { font-size: 17px; }
   .copy h2 { margin-bottom: 6px; }
   .copy p + p { margin-top: .5em; }
   .panel:first-child p { font-size: 18px; }

@@ -62,9 +62,16 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
 
   useLayoutEffect(() => {
     if (!open) return;
-    trigger.current?.closest("li")?.scrollIntoView({
+    const item = trigger.current?.closest("li");
+    const archive = item?.closest("ul");
+    if (!item || !archive) return;
+    const center = () => item.scrollIntoView({
       inline: "center", block: "nearest", behavior: motion(),
     });
+    center();
+    // Photos that load on the way can change card widths, so settle once more.
+    archive.addEventListener("scrollend", center, { once: true });
+    return () => archive.removeEventListener("scrollend", center);
   }, [open]);
 
   useEffect(() => {
@@ -140,7 +147,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
             aria-label={project.title} onClick={toggle}>
             <span className={styles.icon} data-logo={Boolean(project.iconUrl) || undefined} aria-hidden="true">
-              {project.iconUrl && <Image src={project.iconUrl} alt="" fill sizes="40px" draggable={false} />}
+              {project.iconUrl && <Image src={project.iconUrl} alt="" fill sizes="42px" draggable={false} />}
             </span>
             <span className={styles.label}>
               <span className={styles.title}>{project.title}</span>
