@@ -144,7 +144,7 @@
 .icon[data-logo] { background: none; }
 .icon img { object-fit: contain; }
 .label { display: block; margin-left: 12px; }
-.title { display: block; font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }
+.title { display: block; font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; }
 .place { display: block; color: #767676; font-size: 11px; line-height: 1.5; text-transform: uppercase; }
 .empty { position: absolute; top: 110px; inset-inline: 20px; text-align: center; font-size: 14px; }
 
