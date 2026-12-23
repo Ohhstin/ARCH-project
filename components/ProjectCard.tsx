@@ -3,7 +3,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
 import ExpandedPhoto from "./ExpandedPhoto";
-import { projectPages, projectPhotos } from "@/lib/project-pages";
+import { projectPages, projectPhotos, type ProjectPage } from "@/lib/project-pages";
 import { sampleSections } from "./project-story";
 import styles from "./ProjectArchive.module.css";
 
@@ -100,7 +100,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     return () => archive.removeEventListener("wheel", wheel);
   }, [open]);
 
-  const pages = open ? projectPages(project, project.sections ?? sampleSections) : [null];
+  const panels: (ProjectPage | null)[] = open ? projectPages(project, project.sections ?? sampleSections) : [null];
 
   return (
     <div className={styles.slot} style={{ "--ratio": ratio } as CSSProperties}>
@@ -119,28 +119,26 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
             const el = event.currentTarget;
             if (open && el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
           }}>
-          {pages.map((page, i) => {
-            const photo = page ? page.photo : photos[0];
-            return (
-              <div className={styles.panel} key={i} data-layout={page?.blocks.length ? page.layout : page ? "photo" : undefined}>
-                <div className={styles.cover} data-empty={(!photo && page?.layout !== "text") || undefined}>
-                  {photo && <Image src={photo} alt={page?.repeated ? "" : project.title} fill
-                    sizes="(max-width: 740px) 135vw, 1200px" draggable={false} className={styles.photo}
-                    onLoad={i === 0 ? event => {
-                      const { naturalWidth, naturalHeight } = event.currentTarget;
-                      if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });
-                    } : undefined} />}
-                  {page && photo && <button type="button" className={styles.expand}
-                    aria-label="Expand photo" onClick={() => setExpanded(photo)} />}
-                </div>
-                {page && page.blocks.length > 0 && <div className={styles.copy}>
-                  {page.blocks.map((block, n) => block.style === "title"
-                    ? <h2 key={n}>{block.text}</h2>
-                    : block.text.split(/\n\s*\n/).map((paragraph, k) =>
-                      <p key={`${n}-${k}`} data-large={block.style === "large" || undefined}>{paragraph.trim()}</p>))}
-                </div>}
+          {panels.map((panel, i) => {
+            const photo = panel ? panel.photo : photos[0];
+            return <div className={styles.panel} key={i}>
+              <div className={styles.cover} data-empty={!photo || undefined} data-photo-only={panel?.blocks.length === 0 || undefined}>
+                {photo && <Image src={photo} alt={panel?.repeated ? "" : project.title} fill
+                  sizes="(max-width: 740px) 135vw, 1200px" draggable={false} className={styles.photo}
+                  onLoad={i === 0 ? event => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });
+                  } : undefined} />}
+                {panel && photo && <button type="button" className={styles.expand}
+                  aria-label="Expand photo" onClick={() => setExpanded(photo)} />}
               </div>
-            );
+              {panel && panel.blocks.length > 0 && <div className={styles.copy}>
+                {panel.blocks.map((block, n) => block.style === "title"
+                  ? <h2 key={n}>{block.text}</h2>
+                  : block.text.split(/\n\s*\n/).map((paragraph, k) =>
+                    <p key={`${n}-${k}`} data-large={block.style === "large" || undefined}>{paragraph.trim()}</p>))}
+              </div>}
+            </div>;
           })}
         </div>
         <div className={styles.caption}>
@@ -156,8 +154,8 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           </button>
           {open && <div className={styles.controls}>
             <button type="button" aria-label="Previous section" aria-disabled={index === 0} onClick={() => move(-1)}><ArrowLeft /></button>
-            <span aria-live="polite">{index + 1} / {pages.length}</span>
-            <button type="button" aria-label="Next section" aria-disabled={index === pages.length - 1} onClick={() => move(1)}><ArrowRight /></button>
+            <span aria-live="polite">{index + 1} / {panels.length}</span>
+            <button type="button" aria-label="Next section" aria-disabled={index === panels.length - 1} onClick={() => move(1)}><ArrowRight /></button>
             <button type="button" aria-label="Close project" onClick={toggle}><X /></button>
           </div>}
         </div>

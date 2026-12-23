@@ -129,7 +129,7 @@ function NewProjectButton({ busy, onCreate }: { busy: boolean; onCreate: (fields
           <AlertDialogHeader>
             <AlertDialogTitle>New project</AlertDialogTitle>
             <AlertDialogDescription>
-              It appears first on the home page. Add photos and lay out its pages on the next screen.
+              It appears first on the home page. Add photos and more text on the next screen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="grid gap-1.5">

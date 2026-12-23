@@ -19,8 +19,6 @@
 
 .items {
   --reader-width: min(90vw, 1440px);
-  /* How much of an opened page the photo takes beside its text. */
-  --split: 56%;
   /* Every project is this tall. Its width follows the photo. The first limit
      leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
@@ -96,10 +94,7 @@
   height: var(--cover-height);
   clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
 }
-.item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-/* The spare pixel keeps the photo's edge from showing beside the next page. */
-.item[data-open="true"] .panel[data-layout="right"] .cover { clip-path: inset(0 1px 0 calc(100% - var(--split))); }
-.item[data-open="true"] .panel[data-layout="photo"] .cover { clip-path: none; }
+.item[data-open="true"] .cover { clip-path: inset(0 44% 0 0); }
 .cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
@@ -109,13 +104,12 @@
   object-fit: contain;
   object-position: 0 100%;
 }
-.item[data-open="true"] .photo { left: 0 !important; width: var(--split) !important; object-position: 0 0; }
-.item[data-open="true"] .panel[data-layout="right"] .photo { left: calc(100% - var(--split)) !important; object-position: 100% 0; }
-.item[data-open="true"] .panel[data-layout="photo"] .photo { width: 100% !important; object-position: 50% 50%; }
+.item[data-open="true"] .photo { left: 0 !important; width: 56% !important; object-position: 0 0; }
+.item[data-open="true"] .cover[data-photo-only] { clip-path: none; }
+.item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-position: 50% 50%; }
 /* Covers the photo in an opened project. */
-.expand { position: absolute; inset: 0 calc(100% - var(--split)) 0 0; cursor: zoom-in; }
-.panel[data-layout="right"] .expand { inset: 0 0 0 calc(100% - var(--split)); }
-.panel[data-layout="photo"] .expand { inset: 0; }
+.expand { position: absolute; inset: 0 44% 0 0; cursor: zoom-in; }
+.cover[data-photo-only] .expand { inset: 0; }
 .expanded {
   position: fixed;
   inset: 0;
@@ -148,7 +142,7 @@
 .expandedClose svg { width: 21px; stroke-width: 1.4; }
 .copy {
   position: absolute;
-  inset: 0 0 0 var(--split);
+  inset: 0 0 0 56%;
   overflow-y: auto;
   padding-inline: clamp(24px, 4vw, 76px) 4px;
   line-height: 1.5;
@@ -156,9 +150,6 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
-.panel[data-layout="right"] .copy { inset: 0 var(--split) 0 0; padding-inline: 4px clamp(24px, 4vw, 76px); }
-.panel[data-layout="text"] .copy { left: 0; padding-left: 0; }
-.panel[data-layout="text"] .copy > * { max-width: 42em; }
 .copy h2 {
   font-size: 16px;
   line-height: 1.1;
@@ -211,8 +202,7 @@
     --cover-open: min(var(--reader-width), max(140px, 100svh - 240px - var(--text-height) - 25px));
   }
   .item[data-open="true"] .cover { height: var(--cover-open); }
-  .item[data-open="true"] .panel[data-layout="right"] .cover { clip-path: inset(0); translate: 0 var(--text-height); }
-  .item[data-open="true"] .panel[data-layout="photo"] .cover {
+  .item[data-open="true"] .cover[data-photo-only] {
     height: calc(var(--cover-open) + var(--text-height));
     margin-bottom: calc(-1 * var(--text-height));
   }
@@ -221,9 +211,8 @@
   .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
   .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
   .item[data-open="true"] .cover { clip-path: inset(0); }
-  .expand, .panel[data-layout="right"] .expand { inset: 0; }
+  .expand { inset: 0; }
   .item[data-open="true"] .photo { width: 100% !important; object-position: 50% 100%; }
-  .item[data-open="true"] .panel[data-layout="right"] .photo { left: 0 !important; object-position: 50% 0; }
   .copy {
     /* The gap below the photo stays put while the text scrolls and fades out. */
     inset: calc(var(--cover-open) + 8px) 0 auto;
@@ -232,11 +221,6 @@
     mask-image: linear-gradient(transparent, #000 10px calc(100% - 14px), transparent);
     line-height: 1.4;
     font-size: 15px;
-  }
-  .panel[data-layout="right"] .copy { inset: 0 0 auto; padding: 0 0 14px; mask-image: linear-gradient(#000 calc(100% - 14px), transparent); }
-  .panel[data-layout="text"] .copy {
-    inset: 0 0 auto;
-    height: calc(var(--cover-open) + var(--text-height));
   }
   .copy h2 { margin-bottom: 10px; }
   .icon { position: absolute; width: 36px; height: 36px; }
@@ -273,7 +257,12 @@
     padding-block: 48px 10px;
   }
   .caption { margin-top: var(--caption-gap); }
+  .item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+  .item[data-open="true"] .photo { width: var(--split) !important; }
+  .expand { right: calc(100% - var(--split)); }
+  .cover[data-photo-only] .expand { right: 0; }
   .copy {
+    left: var(--split);
     padding-inline: 18px 0;
     font-size: 14px;
     line-height: 1.35;
@@ -282,7 +271,6 @@
   .title { font-size: 17px; }
   .copy h2 { margin-bottom: 6px; }
   .copy p + p { margin-top: .5em; }
-  .panel[data-layout="right"] .copy { padding-inline: 0 18px; }
   .copy p[data-large] { font-size: 18px; }
 }
 
@@ -296,7 +284,7 @@
   }
   .icon { transition: opacity 180ms ease; }
   .strip, .caption, .trigger, .label { transition: translate var(--expand); }
-  .cover { transition: clip-path var(--expand), height var(--expand), translate var(--expand); }
+  .cover { transition: clip-path var(--expand), height var(--expand); }
   .photo { transition: left var(--expand), width var(--expand); }
   .expanded { animation: expand 260ms ease-out; }
   .expandedFrame { animation: grow 320ms cubic-bezier(.22, .61, .36, 1); }

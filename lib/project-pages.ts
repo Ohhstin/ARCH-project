@@ -1,9 +1,5 @@
-// The pages of an opened project: which photo each one shows, where the photo
-// sits, and how its text is styled. Shared by the CMS and the public site.
-
-export const PAGE_LAYOUTS = ["left", "right", "text", "photo"] as const;
-/** Where the photo sits. On upright phones, left is above the text and right is below it. */
-export type PageLayout = (typeof PAGE_LAYOUTS)[number];
+// The pages of an opened project: which photo each one shows and how its text
+// is styled. Shared by the CMS and the public site.
 
 export const TEXT_STYLES = ["title", "large", "paragraph"] as const;
 export type TextStyle = (typeof TEXT_STYLES)[number];
@@ -14,10 +10,9 @@ export interface TextBlock {
 }
 
 export interface ProjectSection {
-  /** Marks the first page, which always shows the cover, typology and description. */
+  /** Marks the first page, which always shows the typology and description. */
   intro?: true;
-  layout: PageLayout;
-  /** Undefined shows the next gallery photo that no page has claimed. */
+  /** Undefined shows the next gallery photo that no page has chosen. */
   imageUrl?: string;
   blocks: TextBlock[];
   /** Intro only: how the description is styled. */
@@ -26,17 +21,17 @@ export interface ProjectSection {
 
 const clean = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-function oneOf<T extends string>(options: readonly T[], v: unknown, fallback: T): T {
-  return options.includes(v as T) ? (v as T) : fallback;
+function textStyle(v: unknown, fallback: TextStyle): TextStyle {
+  return TEXT_STYLES.includes(v as TextStyle) ? (v as TextStyle) : fallback;
 }
 
 function textBlocks(raw: Record<string, unknown>): TextBlock[] {
-  // Sections saved before layouts existed hold one title and one text.
+  // Older sections hold one title and one text.
   const list = Array.isArray(raw.blocks)
     ? raw.blocks
     : [{ style: "title", text: raw.title }, { style: "paragraph", text: raw.text }];
   return list
-    .map((block) => ({ style: oneOf(TEXT_STYLES, block?.style, "paragraph"), text: clean(block?.text) }))
+    .map((block) => ({ style: textStyle(block?.style, "paragraph"), text: clean(block?.text) }))
     .filter((block) => block.text);
 }
 
@@ -47,29 +42,22 @@ export function normalizeSections(input: unknown): ProjectSection[] | undefined 
   const pages: ProjectSection[] = [];
   for (const raw of input) {
     if (!raw || typeof raw !== "object") continue;
-    const layout = oneOf(PAGE_LAYOUTS, raw.layout, "left");
     if (raw.intro === true) {
-      intro ??= {
-        intro: true,
-        layout: layout === "right" ? "right" : "left",
-        blocks: [],
-        descriptionStyle: oneOf(TEXT_STYLES, raw.descriptionStyle, "large"),
-      };
+      intro ??= { intro: true, blocks: [], descriptionStyle: textStyle(raw.descriptionStyle, "large") };
       continue;
     }
-    const imageUrl = layout === "text" ? "" : clean(raw.imageUrl);
+    const imageUrl = clean(raw.imageUrl);
     const blocks = textBlocks(raw);
-    if (!imageUrl && !blocks.length && layout !== "photo") continue;
-    pages.push({ layout, blocks, ...(imageUrl && { imageUrl }) });
+    if (imageUrl || blocks.length) pages.push({ ...(imageUrl && { imageUrl }), blocks });
   }
   return intro ? [intro, ...pages] : pages;
 }
 
 export interface ProjectPage {
-  layout: PageLayout;
   photo?: string;
   /** The photo already appears on an earlier page. */
   repeated: boolean;
+  /** Empty when the photo has the page to itself. */
   blocks: TextBlock[];
 }
 
@@ -90,12 +78,11 @@ export function projectPages(project: PageSource, sections: ProjectSection[]): P
   const photos = projectPhotos(project);
   const intro = sections.find((section) => section.intro);
   const rest = sections.filter((section) => !section.intro);
-  const claimed = new Set(rest.map((section) => section.layout !== "text" && section.imageUrl));
-  const free = photos.slice(1).filter((photo) => !claimed.has(photo));
+  const chosen = new Set(rest.map((section) => section.imageUrl));
+  const free = photos.slice(1).filter((photo) => !chosen.has(photo));
   const shown = new Set(photos.slice(0, 1));
 
   const pages: ProjectPage[] = [{
-    layout: intro?.layout ?? "left",
     photo: photos[0],
     repeated: false,
     blocks: [
@@ -104,19 +91,10 @@ export function projectPages(project: PageSource, sections: ProjectSection[]): P
     ],
   }];
   for (const section of rest) {
-    if (section.layout === "text") {
-      pages.push({ layout: "text", repeated: false, blocks: section.blocks });
-      continue;
-    }
     const photo = section.imageUrl || free.shift() || photos[0];
-    pages.push({
-      layout: section.layout,
-      photo,
-      repeated: Boolean(photo && shown.has(photo)),
-      blocks: section.layout === "photo" ? [] : section.blocks,
-    });
+    pages.push({ photo, repeated: Boolean(photo && shown.has(photo)), blocks: section.blocks });
     if (photo) shown.add(photo);
   }
-  for (const photo of free) pages.push({ layout: "photo", photo, repeated: false, blocks: [] });
+  for (const photo of free) pages.push({ photo, repeated: false, blocks: [] });
   return pages;
 }
