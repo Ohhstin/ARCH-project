@@ -71,10 +71,15 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     const center = () => item.scrollIntoView({
       inline: "center", block: "nearest", behavior: motion(),
     });
+    const recenter = () => item.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
     center();
+    window.addEventListener("resize", recenter);
     // Photos that load on the way can change card widths, so settle once more.
     archive.addEventListener("scrollend", center, { once: true });
-    return () => archive.removeEventListener("scrollend", center);
+    return () => {
+      archive.removeEventListener("scrollend", center);
+      window.removeEventListener("resize", recenter);
+    };
   }, [open]);
 
   useEffect(() => {

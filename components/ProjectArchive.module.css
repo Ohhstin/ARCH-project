@@ -76,6 +76,8 @@
 }
 .item[data-open="true"] .strip {
   pointer-events: auto;
+  /* Hides the hairline of the next page that shows when the width isn't a whole pixel. */
+  clip-path: inset(0 1px 0 0);
   overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
