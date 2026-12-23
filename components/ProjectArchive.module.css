@@ -48,8 +48,7 @@
 .slot {
   /* Panoramas stop at the page width and are shown whole. */
   --card-width: min(var(--cover-height) * var(--ratio), 94vw, 1440px);
-  /* The part of the card that fits on the screen, where the title goes. */
-  --visible-width: min(var(--card-width), 94vw);
+  --photo-width: var(--card-width);
   display: flex;
   justify-content: center;
   width: var(--card-width);
@@ -99,8 +98,8 @@
 .cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
-  left: calc((var(--reader-width) - var(--card-width)) / 2) !important;
-  width: var(--card-width) !important;
+  left: calc((var(--reader-width) - var(--photo-width)) / 2) !important;
+  width: var(--photo-width) !important;
   max-width: none;
   object-fit: contain;
   object-position: 0 100%;
@@ -156,10 +155,13 @@
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
-  /* A 5:4 photo fits across the screen. Wider ones keep the shared height and
-     run past the edges until the project is opened. */
+  /* Cards leave room for part of the project on each side. Wider photos keep the
+     shared height, and the card trims their sides until the project is opened. */
   .items { --cover-height: min(max(180px, 100svh - 250px), 75vw); }
-  .slot { --card-width: calc(var(--cover-height) * var(--ratio)); }
+  .slot {
+    --photo-width: calc(var(--cover-height) * var(--ratio));
+    --card-width: min(var(--photo-width), 80vw);
+  }
   /* Reserve the text space once, then slide the cover and caption apart. */
   .card {
     --text-height: min(35svh, 265px);
@@ -201,11 +203,11 @@
   .caption { width: var(--reader-width); }
   .trigger { position: relative; }
   .trigger[aria-expanded="false"] {
-    translate: calc((var(--reader-width) - var(--visible-width)) / 2) 0;
+    translate: calc((var(--reader-width) - var(--card-width)) / 2) 0;
   }
   .trigger[aria-expanded="false"]::after {
     inset: calc(-1 * var(--cover-height) - var(--caption-gap, 16px)) auto 0 0;
-    width: var(--visible-width);
+    width: var(--card-width);
   }
   .controls button, .trigger { touch-action: manipulation; }
 }
