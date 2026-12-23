@@ -153,6 +153,8 @@
 }
 
 @media (max-width: 740px) and (orientation: portrait) {
+  /* A 5:4 photo fits across the screen. */
+  .items { --cover-height: min(max(180px, 100svh - 250px), 75vw); }
   /* Reserve the text space once, then slide the cover and caption apart. */
   .card {
     --text-height: min(35svh, 265px);
