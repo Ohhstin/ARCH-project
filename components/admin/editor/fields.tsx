@@ -296,11 +296,16 @@ export function ImageInput({
   value,
   onChange,
   aspect = "aspect-[4/3]",
+  logo,
+  onBusyChange,
   className,
 }: {
   value: string;
   onChange: (url: string) => void;
   aspect?: string;
+  /** Small and uncropped, on white like the public site. */
+  logo?: boolean;
+  onBusyChange?: (busy: boolean) => void;
   className?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -310,8 +315,10 @@ export function ImageInput({
   async function handle(file: File | undefined) {
     if (!file) return;
     setBusy(true);
+    onBusyChange?.(true);
     const url = await uploadImage(file);
     setBusy(false);
+    onBusyChange?.(false);
     if (url) onChange(url);
   }
 
@@ -332,17 +339,18 @@ export function ImageInput({
         }}
         aria-label={value ? "Replace image" : "Upload image"}
         className={cn(
-          "group relative w-56 overflow-hidden rounded-lg border bg-muted/40 transition-colors hover:border-foreground/30",
-          aspect,
+          "group relative overflow-hidden rounded-lg border bg-muted/40 transition-colors hover:border-foreground/30",
+          logo ? "aspect-square w-24" : ["w-56", aspect],
+          logo && value && "bg-white",
           dragging && "border-foreground/60 bg-muted",
         )}
       >
         {value ? (
-          <Image src={value} alt="" fill sizes="224px" className="object-cover" />
+          <Image src={value} alt="" fill sizes={logo ? "96px" : "224px"} className={logo ? "object-contain p-2" : "object-cover"} />
         ) : (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <UploadIcon className="size-4" />
-            Drop image or click
+            {logo ? "Logo" : "Drop image or click"}
           </span>
         )}
         {busy && (
@@ -381,16 +389,18 @@ export function ImageField({
   value,
   onChange,
   aspect,
+  logo,
 }: {
   label: string;
   help?: string;
   value: string;
   onChange: (url: string) => void;
   aspect?: string;
+  logo?: boolean;
 }) {
   return (
     <FieldRow label={label} help={help}>
-      <ImageInput value={value} onChange={onChange} aspect={aspect} />
+      <ImageInput value={value} onChange={onChange} aspect={aspect} logo={logo} />
     </FieldRow>
   );
 }

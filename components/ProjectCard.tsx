@@ -133,7 +133,9 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
       <div className={styles.caption}>
         <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
           aria-label={project.title} onClick={toggle}>
-          <span className={styles.icon} aria-hidden="true" />
+          <span className={styles.icon} data-logo={Boolean(project.iconUrl) || undefined} aria-hidden="true">
+            {project.iconUrl && <Image src={project.iconUrl} alt="" fill sizes="40px" draggable={false} />}
+          </span>
           <span className={styles.label}>
             <span className={styles.title}>{project.title}</span>
             {location && <span className={styles.place}>{location}</span>}

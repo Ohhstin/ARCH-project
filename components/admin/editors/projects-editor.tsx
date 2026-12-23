@@ -44,6 +44,7 @@ import {
   FieldSection,
   GalleryField,
   ImageField,
+  ImageInput,
   InlineField,
   ListEditor,
   TextAreaField,
@@ -98,25 +99,34 @@ function DeleteProjectButton({ title, onConfirm, compact }: { title: string; onC
   );
 }
 
-/** Asks for the title and text before a project is added. */
-function NewProjectButton({ busy, onCreate }: { busy: boolean; onCreate: (fields: { title: string; location: string; description: string }) => Promise<void> }) {
+type NewProject = Pick<Project, "title" | "location" | "description" | "iconUrl">;
+
+/** Asks for the title, text and logo before a project is added. */
+function NewProjectButton({ busy, onCreate }: { busy: boolean; onCreate: (fields: NewProject) => Promise<void> }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [iconUrl, setIconUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  function changeOpen(next: boolean) {
+    if (next) setIconUrl("");
+    setOpen(next);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const value = (name: string) => String(fields.get(name) ?? "").trim();
     // The form stays open, with its text, if saving fails.
-    await onCreate({ title: value("title"), location: value("location"), description: value("description") });
+    await onCreate({ title: value("title"), location: value("location"), description: value("description"), iconUrl });
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog open={open} onOpenChange={changeOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="secondary" size="lg"><PlusIcon /> New project</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-lg">
+      <AlertDialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto data-[size=default]:max-w-[calc(100%-2rem)] data-[size=default]:sm:max-w-lg">
         <form onSubmit={submit} className="grid gap-4">
           <AlertDialogHeader>
             <AlertDialogTitle>New project</AlertDialogTitle>
@@ -136,9 +146,13 @@ function NewProjectButton({ busy, onCreate }: { busy: boolean; onCreate: (fields
             <label htmlFor={`${id}-description`} className="text-sm font-medium">Description</label>
             <Textarea id={`${id}-description`} name="description" rows={6} placeholder="What the project is, and the idea behind it." />
           </div>
+          <div className="grid gap-1.5">
+            <p className="text-sm font-medium">Logo <span className="font-normal text-muted-foreground">(optional)</span></p>
+            <ImageInput logo value={iconUrl} onChange={setIconUrl} onBusyChange={setUploading} />
+          </div>
           <AlertDialogFooter>
             <AlertDialogCancel type="button" disabled={busy}>Cancel</AlertDialogCancel>
-            <Button type="submit" disabled={busy}>{busy ? "Adding…" : "Add project"}</Button>
+            <Button type="submit" disabled={busy || uploading}>{busy ? "Adding…" : "Add project"}</Button>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>
@@ -172,14 +186,14 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
     ed.setValue(next);
   }
 
-  async function createProject(fields: { title: string; location: string; description: string }) {
+  async function createProject(fields: NewProject) {
     if (ed.dirty) {
       toast.warning("Publish or discard your list changes first.");
       return;
     }
     setCreating(true);
     const id = crypto.randomUUID();
-    const draft: Project = { id, ...fields, imageUrl: "", iconUrl: "", featured: false, sections: [] };
+    const draft: Project = { id, ...fields, imageUrl: "", featured: false, sections: [] };
     const saved = await ed.save([draft, ...projects]);
     setCreating(false);
     if (saved) router.push(`/admin/projects/${id}`);
@@ -344,6 +358,7 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
             <TextField label="Location" placeholder="India, Kochi" value={p.location} onChange={(location) => set({ location })} />
             <TextField label="Year" placeholder="2024" className="w-32" value={p.year ?? ""} onChange={(year) => set({ year })} />
             <TextAreaField label="Description" help="Shown when the project is open on the home page, and on the About page." rows={6} value={p.description} onChange={(description) => set({ description })} />
+            <ImageField logo label="Logo" help="Shown beside the title on the home page. A square PNG with a clear background works best. SVG files are not accepted." value={p.iconUrl} onChange={(iconUrl) => set({ iconUrl })} />
           </FieldSection>
           <FieldSection title="Sections" description="More titled text, shown one at a time after the description when the project is open. Gallery photos appear beside them in the same order.">
             <ListEditor
