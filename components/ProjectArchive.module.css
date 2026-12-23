@@ -20,9 +20,9 @@
 .items {
   --reader-width: min(90vw, 1440px);
   /* Every project is this tall. Its width follows the photo. The first limit
-     leaves room for the header, caption and footer, and the second lets a 16:9
+     leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
-  --cover-height: min(max(180px, 100svh - 250px), 90vw * 9 / 16);
+  --cover-height: min(max(180px, 100svh - 250px), 62vw);
   position: relative;
   display: flex;
   flex: 1;
@@ -47,7 +47,7 @@
 /* Keeps the closed width while the card inside it opens. */
 .slot {
   /* Panoramas stop at the page width and are shown whole. */
-  --card-width: min(var(--cover-height) * var(--ratio), var(--reader-width));
+  --card-width: min(var(--cover-height) * var(--ratio), 94vw, 1440px);
   display: flex;
   justify-content: center;
   width: var(--card-width);
@@ -68,12 +68,11 @@
   display: flex;
   width: var(--reader-width);
   pointer-events: none;
-  overflow: hidden;
   scrollbar-width: none;
 }
 .item[data-open="true"] .strip {
   pointer-events: auto;
-  overflow-x: auto;
+  overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
 }

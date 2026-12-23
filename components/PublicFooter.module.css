@@ -11,8 +11,7 @@
 }
 .groups {
   display: grid;
-  grid-template-columns: minmax(0, 308px);
-  justify-content: center;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   text-align: center;
   width: min(100%, 840px);
 }
@@ -43,9 +42,19 @@
 .footer[data-compact="true"] { padding: 12px 20px 24px; }
 .top { margin-top: 58px; min-height: 42px; font-size: 14px; text-transform: uppercase; cursor: pointer; }
 
+@media (max-width: 1024px) {
+  /* The columns are too narrow for an email address, so open details use the
+     full row below the three labels. */
+  .groups > details > .entry { width: 300%; max-width: none; justify-items: center; text-align: center; margin-inline: 0; }
+  .groups > details:nth-child(2) > .entry { margin-left: -100%; }
+  .groups > details:nth-child(3) > .entry { margin-left: -200%; }
+  .whatsapp summary { justify-content: center; }
+  .numbers { padding-left: 0; }
+}
+
 @media (min-width: 1025px) {
   .footer { padding: 40px 30px 96px; }
-  .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+  .groups { gap: 48px; }
   .entry { margin: 24px auto 0; }
   .top { margin-top: 74px; }
   .footer[data-compact="true"] .entry { margin-top: 4px; }
