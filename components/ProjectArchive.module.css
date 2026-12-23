@@ -132,7 +132,9 @@
 .controls button[aria-disabled="true"] { color: #aaa; cursor: default; }
 .controls svg { width: 21px; stroke-width: 1.4; }
 .controls button:last-child { margin-left: 20px; margin-right: -10px; }
-.icon { display: block; flex: none; width: 30px; height: 30px; background: #d9d9d9; }
+.icon { position: relative; display: block; flex: none; width: 30px; height: 30px; background: #d9d9d9; }
+.icon[data-logo] { background: none; }
+.icon img { object-fit: contain; }
 .label { display: block; margin-left: 12px; }
 .title { display: block; font-size: 15px; line-height: 1.15; overflow-wrap: anywhere; }
 .place { display: block; color: #767676; font-size: 11px; line-height: 1.5; text-transform: uppercase; }
