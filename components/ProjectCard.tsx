@@ -20,11 +20,11 @@ function motion() {
 export default function ProjectCard({ project, open, onToggle }: ProjectCardProps) {
   const location = project.location || project.client;
   const photos = projectPhotos(project);
-  // Older projects have no saved image size, so read it from the loaded cover.
-  const [loaded, setLoaded] = useState<{ src: string; ratio: number } | null>(null);
+  // Only covers have a saved size, and older ones don't, so read the rest from the loaded photos.
+  const [loaded, setLoaded] = useState<Record<string, number>>({});
   const ratio = project.imageWidth && project.imageHeight
     ? project.imageWidth / project.imageHeight
-    : loaded && loaded.src === photos[0] ? loaded.ratio : 1;
+    : loaded[photos[0]] ?? 1;
   const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
@@ -121,14 +121,16 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           }}>
           {panels.map((panel, i) => {
             const photo = panel ? panel.photo : photos[0];
-            return <div className={styles.panel} key={i}>
+            return <div className={styles.panel} key={i}
+              style={{ "--photo-ratio": photo && (photo === photos[0] ? ratio : loaded[photo]) } as CSSProperties}>
               <div className={styles.cover} data-empty={!photo || undefined} data-photo-only={panel?.blocks.length === 0 || undefined}>
                 {photo && <Image src={photo} alt={panel?.repeated ? "" : project.title} fill
                   sizes="(max-width: 740px) 135vw, 1200px" draggable={false} className={styles.photo}
-                  onLoad={i === 0 ? event => {
+                  loading={open && Math.abs(i - index) <= 1 ? "eager" : "lazy"}
+                  onLoad={event => {
                     const { naturalWidth, naturalHeight } = event.currentTarget;
-                    if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });
-                  } : undefined} />}
+                    if (naturalWidth && naturalHeight) setLoaded(sizes => ({ ...sizes, [photo]: naturalWidth / naturalHeight }));
+                  }} />}
                 {panel && photo && <button type="button" className={styles.expand}
                   aria-label="Expand photo" onClick={() => setExpanded(photo)} />}
               </div>

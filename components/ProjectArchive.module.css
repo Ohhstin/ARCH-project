@@ -23,6 +23,8 @@
      leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
   --cover-height: min(max(180px, 100svh - 260px), 62vw);
+  /* The most of an opened page its photo takes beside the text. */
+  --max-split: 56%;
   position: relative;
   display: flex;
   flex: 1;
@@ -79,6 +81,8 @@
 }
 .strip::-webkit-scrollbar { display: none; }
 .panel {
+  /* A narrow photo takes only its own width, so the text starts right beside it. */
+  --split: min(var(--max-split), var(--cover-height) * var(--photo-ratio, 100));
   position: relative;
   display: flex;
   flex: 0 0 100%;
@@ -94,7 +98,7 @@
   height: var(--cover-height);
   clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
 }
-.item[data-open="true"] .cover { clip-path: inset(0 44% 0 0); }
+.item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
 .cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
@@ -104,11 +108,11 @@
   object-fit: contain;
   object-position: 0 100%;
 }
-.item[data-open="true"] .photo { left: 0 !important; width: 56% !important; object-position: 0 0; }
+.item[data-open="true"] .photo { left: 0 !important; width: var(--split) !important; object-position: 0 0; }
 .item[data-open="true"] .cover[data-photo-only] { clip-path: none; }
 .item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-position: 50% 50%; }
 /* Covers the photo in an opened project. */
-.expand { position: absolute; inset: 0 44% 0 0; cursor: zoom-in; }
+.expand { position: absolute; inset: 0 calc(100% - var(--split)) 0 0; cursor: zoom-in; }
 .cover[data-photo-only] .expand { inset: 0; }
 .expanded {
   position: fixed;
@@ -142,7 +146,7 @@
 .expandedClose svg { width: 21px; stroke-width: 1.4; }
 .copy {
   position: absolute;
-  inset: 0 0 0 56%;
+  inset: 0 0 0 var(--split);
   overflow-y: auto;
   padding-inline: clamp(24px, 4vw, 76px) 4px;
   line-height: 1.5;
@@ -253,16 +257,11 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .items {
     --caption-gap: 10px;
-    --split: clamp(34%, 90vw - 350px, 50%);
+    --max-split: clamp(34%, 90vw - 350px, 50%);
     padding-block: 48px 10px;
   }
   .caption { margin-top: var(--caption-gap); }
-  .item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
-  .item[data-open="true"] .photo { width: var(--split) !important; }
-  .expand { right: calc(100% - var(--split)); }
-  .cover[data-photo-only] .expand { right: 0; }
   .copy {
-    left: var(--split);
     padding-inline: 18px 0;
     font-size: 14px;
     line-height: 1.35;
