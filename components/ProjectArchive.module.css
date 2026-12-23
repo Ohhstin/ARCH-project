@@ -118,7 +118,7 @@
   white-space: pre-line;
 }
 .copy h2 {
-  font-size: clamp(26px, 2.8vw, 44px);
+  font-size: 16px;
   line-height: 1.1;
   color: #666;
   text-transform: uppercase;
@@ -144,13 +144,12 @@
 .icon[data-logo] { background: none; }
 .icon img { object-fit: contain; }
 .label { display: block; margin-left: 12px; }
-.title { display: block; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.title { display: block; font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }
 .place { display: block; color: #767676; font-size: 11px; line-height: 1.5; text-transform: uppercase; }
 .empty { position: absolute; top: 110px; inset-inline: 20px; text-align: center; font-size: 14px; }
 
 @media (min-width: 1025px) {
   .caption { height: 58px; }
-  .title { font-size: 26px; }
   .place { margin-top: 6px; font-size: 15px; }
 }
 
@@ -187,8 +186,9 @@
     font-size: 15px;
   }
   .copy h2 { margin-bottom: 10px; }
-  .icon { position: absolute; }
-  .label { margin: 0; translate: 54px 0; }
+  .icon { position: absolute; width: 36px; height: 36px; }
+  .title { font-size: 17px; }
+  .label { margin: 0; translate: 48px 0; }
   .item[data-open="true"] .icon { opacity: 0; }
   .item[data-open="true"] .label { translate: 0; }
   .item[data-open="true"] .trigger { max-width: calc(90vw - 166px); }
@@ -228,7 +228,9 @@
     font-size: 14px;
     line-height: 1.35;
   }
-  .copy h2 { font-size: 20px; margin-bottom: 6px; }
+  .icon { width: 36px; height: 36px; }
+  .title { font-size: 17px; }
+  .copy h2 { margin-bottom: 6px; }
   .copy p + p { margin-top: .5em; }
   .panel:first-child p { font-size: 18px; }
 }
