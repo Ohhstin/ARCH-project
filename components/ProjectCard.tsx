@@ -71,10 +71,15 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     const center = () => item.scrollIntoView({
       inline: "center", block: "nearest", behavior: motion(),
     });
+    const recenter = () => item.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
     center();
+    window.addEventListener("resize", recenter);
     // Photos that load on the way can change card widths, so settle once more.
     archive.addEventListener("scrollend", center, { once: true });
-    return () => archive.removeEventListener("scrollend", center);
+    return () => {
+      archive.removeEventListener("scrollend", center);
+      window.removeEventListener("resize", recenter);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -100,6 +105,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     return () => archive.removeEventListener("wheel", wheel);
   }, [open]);
 
+  const photoRatio = (photo?: string) => photo === photos[0] ? ratio : photo ? loaded[photo] : 1;
   const panels: (ProjectPage | null)[] = open ? projectPages(project, project.sections ?? sampleSections) : [null];
 
   return (
@@ -122,7 +128,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           {panels.map((panel, i) => {
             const photo = panel ? panel.photo : photos[0];
             return <div className={styles.panel} key={i}
-              style={{ "--photo-ratio": photo && (photo === photos[0] ? ratio : loaded[photo]) } as CSSProperties}>
+              style={{ "--photo-ratio": photoRatio(photo) } as CSSProperties}>
               <div className={styles.cover} data-empty={!photo || undefined} data-photo-only={panel?.blocks.length === 0 || undefined}>
                 {photo && <Image src={photo} alt={panel?.repeated ? "" : project.title} fill
                   sizes="(max-width: 740px) 135vw, 1200px" draggable={false} className={styles.photo}
@@ -143,7 +149,8 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
             </div>;
           })}
         </div>
-        <div className={styles.caption}>
+        <div className={styles.caption}
+          style={{ "--photo-ratio": panels[index]?.blocks.length ? photoRatio(panels[index].photo) : undefined } as CSSProperties}>
           <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open}
             aria-label={project.title} onClick={toggle}>
             <span className={styles.icon} data-logo={Boolean(project.iconUrl) || undefined} aria-hidden="true">

@@ -23,8 +23,9 @@
      leaves room for the header, caption and footer, and the second lets a 3:2
      photo fit across a narrow screen. */
   --cover-height: min(max(180px, 100svh - 260px), 62vw);
-  /* The most of an opened page its photo takes beside the text. */
-  --max-split: 56%;
+  /* The most of an opened page its photo takes beside the text. A wide photo
+     grows towards the full height while the text keeps a readable column. */
+  --max-split: max(var(--reader-width) * .56, min(var(--reader-width) * .667, var(--reader-width) - 340px));
   position: relative;
   display: flex;
   flex: 1;
@@ -75,6 +76,8 @@
 }
 .item[data-open="true"] .strip {
   pointer-events: auto;
+  /* Hides the hairline of the next page that shows when the width isn't a whole pixel. */
+  clip-path: inset(0 1px 0 0);
   overflow: auto hidden;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -155,7 +158,7 @@
   white-space: pre-line;
 }
 .copy h2 {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.1;
   color: #666;
   text-transform: uppercase;
@@ -172,6 +175,12 @@
 /* A fixed height keeps the photos level when a long title wraps. */
 .caption { width: 100%; height: 44px; align-items: flex-start; justify-content: space-between; margin-top: 16px; }
 .trigger { min-width: 0; cursor: pointer; text-align: left; }
+/* Keeps the name right under a photo too wide to reach the full height. The
+   controls stay put, so they don't move between pages. */
+.trigger[aria-expanded="true"] {
+  max-width: var(--max-split);
+  translate: 0 min(0px, var(--max-split) / var(--photo-ratio, .01) - var(--cover-height));
+}
 .trigger[aria-expanded="false"]::after { content: ""; position: absolute; inset: 0; }
 .controls { height: 30px; flex: none; font-size: 13px; font-variant-numeric: tabular-nums; gap: 6px; }
 .controls button { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
@@ -226,13 +235,13 @@
     line-height: 1.4;
     font-size: 15px;
   }
-  .copy h2 { margin-bottom: 10px; }
+  .copy h2 { font-size: 16px; margin-bottom: 10px; }
   .icon { position: absolute; width: 36px; height: 36px; }
   .title { font-size: 17px; }
   .label { margin: 0; translate: 48px 0; }
   .item[data-open="true"] .icon { opacity: 0; }
   .item[data-open="true"] .label { translate: 0; }
-  .item[data-open="true"] .trigger { max-width: calc(90vw - 166px); }
+  .trigger[aria-expanded="true"] { max-width: calc(90vw - 166px); translate: none; }
   .controls { gap: 0; font-size: 12px; }
   .controls button:last-child { margin-left: 0; }
 }
@@ -257,7 +266,7 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .items {
     --caption-gap: 10px;
-    --max-split: clamp(34%, 90vw - 350px, 50%);
+    --max-split: clamp(var(--reader-width) * .34, 90vw - 350px, var(--reader-width) * .5);
     padding-block: 48px 10px;
   }
   .caption { margin-top: var(--caption-gap); }
@@ -268,7 +277,7 @@
   }
   .icon { width: 36px; height: 36px; }
   .title { font-size: 17px; }
-  .copy h2 { margin-bottom: 6px; }
+  .copy h2 { font-size: 16px; margin-bottom: 6px; }
   .copy p + p { margin-top: .5em; }
   .copy p[data-large] { font-size: 18px; }
 }
