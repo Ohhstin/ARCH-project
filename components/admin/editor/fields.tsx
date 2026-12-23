@@ -266,7 +266,7 @@ async function shrinkImage(file: File): Promise<File> {
   return file;
 }
 
-async function uploadImage(original: File): Promise<string | null> {
+export async function uploadImage(original: File): Promise<string | null> {
   const file = await shrinkImage(original);
   const fd = new FormData();
   fd.append("file", file);
@@ -290,7 +290,7 @@ async function uploadImage(original: File): Promise<string | null> {
   return body.url as string;
 }
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
+export const ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 
 export function ImageInput({
   value,

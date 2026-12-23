@@ -2,17 +2,13 @@ import { requestStudio } from "./request-studio";
 import type { Studio } from "./studio";
 import { createSql, d1Configured, type Sql } from "./d1-sql";
 import { getProjectType, type ProjectType } from "./project-types";
+import { normalizeSections, type ProjectSection } from "./project-pages";
 import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 import bundledCmsData from "../data/cms-data.json";
 
 // ─── Types (unchanged — no downstream breakage) ───────────────────────────────
-
-export interface ProjectSection {
-  title: string;
-  text: string;
-}
 
 export interface Project {
   id: string;
@@ -33,7 +29,7 @@ export interface Project {
   typology?: string;
   year?: string;
   images?: string[];
-  /** Titled texts shown after the description. Undefined until first edited. */
+  /** The pages of the opened project. Undefined until first edited. */
   sections?: ProjectSection[];
 }
 
@@ -62,7 +58,13 @@ function getLocalData(studio: Studio): CmsData {
   try {
     if (fs.existsSync(DATA_FILE)) {
       const raw = fs.readFileSync(DATA_FILE, "utf-8");
-      return JSON.parse(raw) as CmsData;
+      const data = JSON.parse(raw) as CmsData;
+      // The file may hold sections saved in an older shape.
+      for (const project of data.projects ?? []) {
+        const sections = normalizeSections(project.sections);
+        if (sections) project.sections = sections;
+      }
+      return data;
     }
   } catch (err) {
     console.error("Failed to read local cms-data.json:", err);
@@ -243,14 +245,6 @@ function textList(v: unknown): string[] {
   return [...new Set(v.map(text).filter(Boolean))];
 }
 
-/** Undefined means never edited, so an emptied list must stay an empty list. */
-function sectionList(v: unknown): ProjectSection[] | undefined {
-  if (!Array.isArray(v)) return undefined;
-  return v
-    .map((raw) => ({ title: text(raw?.title), text: text(raw?.text) }))
-    .filter((section) => section.title || section.text);
-}
-
 function positiveInt(v: unknown): number | undefined {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.round(v) : undefined;
 }
@@ -321,7 +315,7 @@ export function normalizeProjects(input: unknown): Project[] {
           images: textList(raw.images),
         }),
       };
-      const sections = sectionList(raw.sections);
+      const sections = normalizeSections(raw.sections);
       if (sections) project.sections = sections;
       return project;
     });
@@ -389,7 +383,7 @@ function parseJson(v: unknown) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function rowToProject(row: any): Project {
-  const sections = sectionList(parseJson(row.sections));
+  const sections = normalizeSections(parseJson(row.sections));
   return {
     id: row.id,
     imageUrl: row.image_url,
