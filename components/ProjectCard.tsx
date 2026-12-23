@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Project } from "@/lib/projects";
+import ExpandedPhoto from "./ExpandedPhoto";
 import { sampleSections } from "./project-story";
 import styles from "./ProjectArchive.module.css";
 
@@ -27,6 +28,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
   const strip = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   function move(direction: number) {
     const el = strip.current;
@@ -135,6 +137,8 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
                     const { naturalWidth, naturalHeight } = event.currentTarget;
                     if (naturalWidth && naturalHeight) setLoaded({ src: photos[0], ratio: naturalWidth / naturalHeight });
                   } : undefined} />}
+                {open && photos.length > 0 && <button type="button" className={styles.expand}
+                  aria-label="Expand photo" onClick={() => setExpanded(photos[i] ?? photos[0])} />}
               </div>
               {panel && <div className={styles.copy}>
                 {panel.heading && <h2>{panel.heading}</h2>}
@@ -162,6 +166,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           </div>}
         </div>
       </div>
+      {expanded && <ExpandedPhoto src={expanded} alt={project.title} onClose={() => setExpanded(null)} />}
     </div>
   );
 }

@@ -107,6 +107,39 @@
 .item[data-open="true"] .photo { left: 0 !important; width: 56% !important; object-position: 0 0; }
 .item[data-open="true"] .cover[data-photo-only] { clip-path: none; }
 .item[data-open="true"] .cover[data-photo-only] .photo { width: 100% !important; object-position: 50% 50%; }
+/* Covers the photo in an opened project. */
+.expand { position: absolute; inset: 0 44% 0 0; cursor: zoom-in; }
+.cover[data-photo-only] .expand { inset: 0; }
+.expanded {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(8px, 2vw, 32px);
+  border: 0;
+  background: #fff;
+  cursor: zoom-out;
+}
+.expanded::backdrop { background: #fff; }
+.expandedFrame { position: relative; width: 100%; height: 100%; }
+.expandedFrame img { object-fit: contain; }
+.expandedClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #000;
+  background: #fff;
+  cursor: pointer;
+}
+.expandedClose svg { width: 21px; stroke-width: 1.4; }
 .copy {
   position: absolute;
   inset: 0 0 0 56%;
@@ -177,11 +210,14 @@
   .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
   .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
   .item[data-open="true"] .cover { clip-path: inset(0); }
+  .expand { inset: 0; }
   .item[data-open="true"] .photo { width: 100% !important; object-position: 50% 100%; }
   .copy {
-    inset: var(--cover-open) 0 auto;
-    height: var(--text-height);
-    padding: 18px 0 0;
+    /* The gap below the photo stays put while the text scrolls and fades out. */
+    inset: calc(var(--cover-open) + 8px) 0 auto;
+    height: calc(var(--text-height) - 8px);
+    padding: 10px 0 14px;
+    mask-image: linear-gradient(transparent, #000 10px calc(100% - 14px), transparent);
     line-height: 1.4;
     font-size: 15px;
   }
@@ -222,6 +258,8 @@
   .caption { margin-top: var(--caption-gap); }
   .item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
   .item[data-open="true"] .photo { width: var(--split) !important; }
+  .expand { right: calc(100% - var(--split)); }
+  .cover[data-photo-only] .expand { right: 0; }
   .copy {
     left: var(--split);
     padding-inline: 18px 0;
@@ -247,6 +285,10 @@
   .strip, .caption, .trigger, .label { transition: translate var(--expand); }
   .cover { transition: clip-path var(--expand), height var(--expand); }
   .photo { transition: left var(--expand), width var(--expand); }
+  .expanded { animation: expand 260ms ease-out; }
+  .expandedFrame { animation: grow 320ms cubic-bezier(.22, .61, .36, 1); }
+  @keyframes expand { from { opacity: 0; } }
+  @keyframes grow { from { scale: .94; } }
   .copy, .controls { animation: reveal 460ms cubic-bezier(.22, .61, .36, 1) 260ms both; }
   .controls { animation-delay: 320ms; }
   @keyframes reveal {
