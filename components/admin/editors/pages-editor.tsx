@@ -129,8 +129,8 @@ function PagePreview({ page }: { page: ProjectPage }) {
       <div className="flex aspect-[16/9] gap-3 overflow-hidden rounded-md border bg-white p-3 text-black">
         {page.photo
           ? <Image src={page.photo} alt="" width={320} height={180} sizes="320px"
-              className={cn("h-auto max-h-full w-auto", blocks.length ? "max-w-[56%] self-start" : "m-auto max-w-full")} />
-          : <div className={cn("shrink-0 bg-neutral-300", blocks.length ? "w-[56%]" : "w-full")} />}
+              className={cn("h-auto max-h-full w-auto", blocks.length ? "max-w-[64%] self-start" : "m-auto max-w-full")} />
+          : <div className={cn("shrink-0 bg-neutral-300", blocks.length ? "w-[64%]" : "w-full")} />}
         {blocks.length > 0 && <div className="min-w-0 flex-1 space-y-1 overflow-hidden whitespace-pre-line break-words">
           {blocks.map((block, i) => (
             <p key={i} className={cn(
