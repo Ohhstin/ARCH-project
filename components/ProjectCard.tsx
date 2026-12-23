@@ -22,7 +22,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
   const [loaded, setLoaded] = useState<{ src: string; ratio: number } | null>(null);
   const ratio = project.imageWidth && project.imageHeight
     ? project.imageWidth / project.imageHeight
-    : loaded?.src === photos[0] ? loaded.ratio : 1;
+    : loaded && loaded.src === photos[0] ? loaded.ratio : 1;
   const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
