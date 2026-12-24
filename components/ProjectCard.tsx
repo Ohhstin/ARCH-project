@@ -60,7 +60,8 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
   const before = useRef<ReturnType<typeof measure>>(null);
   const moves = useRef<Animation[]>([]);
   const [index, setIndex] = useState(0);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<{ src: string; opening: number } | null>(null);
+  const openings = useRef(0);
 
   function move(direction: number) {
     const el = strip.current;
@@ -198,7 +199,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
                     if (naturalWidth && naturalHeight) setLoaded(sizes => ({ ...sizes, [photo]: naturalWidth / naturalHeight }));
                   }} />}
                 {panel && photo && <button type="button" className={styles.expand}
-                  aria-label="Expand photo" onClick={() => setExpanded(photo)} />}
+                  aria-label="Expand photo" onClick={() => setExpanded({ src: photo, opening: ++openings.current })} />}
               </div>
               {panel && panel.blocks.length > 0 && <div className={styles.copy}>
                 {panel.blocks.map((block, n) => block.style === "title"
@@ -229,7 +230,9 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
           </div>}
         </div>
       </div>
-      {expanded && <ExpandedPhoto src={expanded} alt={project.title} onClose={() => setExpanded(null)} />}
+      {/* Keyed by opening, so a photo tapped again while it fades out opens afresh. */}
+      {expanded && <ExpandedPhoto key={expanded.opening} src={expanded.src} alt={project.title}
+        onClose={() => setExpanded(current => current === expanded ? null : current)} />}
     </div>
   );
 }
