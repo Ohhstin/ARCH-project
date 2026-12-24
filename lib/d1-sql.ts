@@ -99,5 +99,3 @@ export function createSql(exec: Executor = d1Executor) {
   sql.transaction = (queries: Query[]) => exec(queries.map((q) => q.built));
   return sql;
 }
-
-export type Sql = ReturnType<typeof createSql>;
