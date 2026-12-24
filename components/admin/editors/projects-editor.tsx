@@ -316,7 +316,7 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
 
   const p = project;
   const set = (changes: Partial<Project>) =>
-    ed.setValue(ed.value.map((x) => (x.id === id ? { ...x, ...changes } : x)));
+    ed.setValue((projects) => projects.map((x) => (x.id === id ? { ...x, ...changes } : x)));
 
   async function setCover(imageUrl: string) {
     if (!imageUrl) return set({ imageUrl, imageWidth: undefined, imageHeight: undefined });

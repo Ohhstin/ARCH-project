@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useStudio } from "@/components/studio-context";
 import { toast } from "sonner";
@@ -40,7 +40,8 @@ export function useSectionEditor<K extends Section>(section: K, initial: Section
         }
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? res.statusText);
         const { value: next } = (await res.json()) as { value: SectionValues[K] };
-        setValue(next);
+        // Keep anything typed while this was publishing; it shows as unsaved.
+        setValue((current) => (override || current === value ? next : current));
         setSaved(next);
         toast.success("Changes published", { description: "The live site is updated." });
         router.refresh();
@@ -58,20 +59,16 @@ export function useSectionEditor<K extends Section>(section: K, initial: Section
   const discard = useCallback(() => setValue(saved), [saved]);
 
   // Cmd/Ctrl+S to save.
-  const saveRef = useRef(save);
-  useEffect(() => {
-    saveRef.current = save;
-  }, [save]);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        void saveRef.current();
+        if (dirty && !saving) void save();
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [dirty, saving, save]);
 
   // Warn before closing the tab with unsaved edits.
   useEffect(() => {
