@@ -17,6 +17,34 @@ function motion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
 }
 
+/** Where an object-fit: contain photo is actually drawn, on screen. */
+function drawnPhoto(photo: HTMLImageElement) {
+  const box = photo.getBoundingClientRect();
+  const scale = Math.min(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
+  const [x, y] = getComputedStyle(photo).objectPosition.split(" ").map(value => parseFloat(value) / 100);
+  const width = photo.naturalWidth * scale;
+  return {
+    box, width,
+    x: box.x + (box.width - width) * x,
+    y: box.y + (box.height - photo.naturalHeight * scale) * y,
+  };
+}
+
+/** The parts of a card that move when it opens: its first photo and its title. */
+function movingParts(card: HTMLElement) {
+  const photo = card.querySelector<HTMLImageElement>(`.${styles.photo}`);
+  return { photo: photo?.naturalWidth ? photo : null, title: card.querySelector<HTMLElement>(`.${styles.trigger}`)! };
+}
+
+function measure(card: HTMLElement) {
+  const { photo, title } = movingParts(card);
+  const scrolled = card.querySelector(`.${styles.strip}`)?.scrollLeft ?? 0;
+  const drawn = photo && drawnPhoto(photo);
+  const { x, y } = title.getBoundingClientRect();
+  // Closing from a later page brings the first photo back into view.
+  return { photo: drawn && { x: drawn.x + scrolled, y: drawn.y, width: drawn.width }, title: { x, y } };
+}
+
 export default function ProjectCard({ project, open, onToggle }: ProjectCardProps) {
   const location = project.location || project.client;
   const photos = projectPhotos(project);
@@ -28,6 +56,9 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
   const trigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
+  const card = useRef<HTMLDivElement>(null);
+  const before = useRef<ReturnType<typeof measure>>(null);
+  const moves = useRef<Animation[]>([]);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -46,22 +77,51 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
     button?.focus({ preventScroll: true });
 
     // Fade the visible panel before removing it, even if the reveal is mid-flight.
-    const card = strip.current?.parentElement;
-    if (open && card && motion() === "smooth") {
+    if (open && card.current && motion() === "smooth") {
       closing.current = true;
-      const details = card.querySelectorAll(`.${styles.copy}, .${styles.controls}`);
+      const details = card.current.querySelectorAll(`.${styles.copy}, .${styles.controls}`);
       const fades = Array.from(details, element => element.animate(
         [{ opacity: getComputedStyle(element).opacity }, { opacity: 0 }],
-        { duration: 140, easing: "ease-out", fill: "forwards" },
+        { duration: 100, easing: "ease-out", fill: "forwards" },
       ));
       await Promise.allSettled(fades.map(fade => fade.finished));
       closing.current = false;
       if (!button?.isConnected || button.getAttribute("aria-expanded") !== "true") return;
     }
 
+    if (card.current && motion() === "smooth") before.current = measure(card.current);
     setIndex(0);
     onToggle();
   }
+
+  // The card takes its new layout at once, then the photo and title travel there from
+  // where they were. Only transforms move, so no frame has to lay the page out again.
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = null;
+    if (!from || !card.current) return;
+    moves.current.forEach(move => move.cancel());
+    const { photo, title } = movingParts(card.current);
+    // The same timing as the CSS transitions that run alongside.
+    const [time, ...curve] = getComputedStyle(card.current).getPropertyValue("--expand").trim().split(" ");
+    const timing = { duration: parseFloat(time) * (time.endsWith("ms") ? 1 : 1000), easing: curve.join(" ") };
+    if (!timing.duration) return;
+    // Cards are slightly smaller while the row is moving.
+    const zoom = card.current.getBoundingClientRect().width / card.current.offsetWidth;
+    moves.current = [];
+    if (photo && from.photo) {
+      const to = drawnPhoto(photo);
+      const scale = from.photo.width / to.width;
+      const x = (from.photo.x - to.box.x - scale * (to.x - to.box.x)) / zoom;
+      const y = (from.photo.y - to.box.y - scale * (to.y - to.box.y)) / zoom;
+      moves.current.push(photo.animate(
+        [{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: "none" }], timing));
+    }
+    const now = title.getBoundingClientRect();
+    const x = (from.title.x - now.x) / zoom;
+    const y = (from.title.y - now.y) / zoom;
+    moves.current.push(title.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], timing));
+  }, [open]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -110,7 +170,7 @@ export default function ProjectCard({ project, open, onToggle }: ProjectCardProp
 
   return (
     <div className={styles.slot} style={{ "--ratio": ratio } as CSSProperties}>
-      <div className={styles.card}
+      <div ref={card} className={styles.card} data-card
         onKeyDown={event => {
           if (!open) return;
           if (event.key === "Escape") toggle();

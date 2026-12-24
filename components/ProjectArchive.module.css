@@ -66,7 +66,7 @@
   flex: none;
   width: 100%;
 }
-.item[data-open="true"] .card { width: var(--reader-width); transform: none; }
+.item[data-open="true"] .card { width: var(--reader-width); }
 /* Keep the horizontal snap points and line breaks stable throughout the reveal. */
 .strip {
   display: flex;
@@ -99,9 +99,10 @@
   width: 100%;
   position: relative;
   height: var(--cover-height);
-  clip-path: inset(0 calc((var(--reader-width) - var(--card-width)) / 2));
+  /* Only the sides are trimmed. The photo passes above and below its box as it opens. */
+  clip-path: inset(-100px calc((var(--reader-width) - var(--card-width)) / 2));
 }
-.item[data-open="true"] .cover { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+.item[data-open="true"] .cover { clip-path: inset(-100px calc(100% - var(--split)) -100px 0); }
 .cover[data-empty] { background: #d9d9d9; }
 /* The photo fills the visible part of the cover, so it moves with the clip. */
 .cover .photo {
@@ -110,6 +111,7 @@
   max-width: none;
   object-fit: contain;
   object-position: 0 100%;
+  transform-origin: 0 0;
 }
 .item[data-open="true"] .photo { left: 0 !important; width: var(--split) !important; object-position: 0 0; }
 .item[data-open="true"] .cover[data-photo-only] { clip-path: none; }
@@ -220,10 +222,11 @@
     margin-bottom: calc(-1 * var(--text-height));
   }
   .panel { padding-bottom: var(--text-height); }
-  .strip { margin-bottom: calc(-1 * var(--text-height)); }
+  /* Room above for a photo that starts out taller than it opens. */
+  .strip { margin-block: -64px calc(-1 * var(--text-height)); padding-top: 64px; }
   .item[data-open="true"] .strip { translate: 0 calc(var(--text-height) / -2); }
   .item[data-open="true"] .caption { translate: 0 calc(var(--text-height) / 2); }
-  .item[data-open="true"] .cover { clip-path: inset(0); }
+  .item[data-open="true"] .cover { clip-path: inset(-100px 0); }
   .expand { inset: 0; }
   .item[data-open="true"] .photo { width: 100% !important; object-position: 50% 100%; }
   .copy {
@@ -283,23 +286,31 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .items { --expand: 540ms cubic-bezier(.32, 0, .18, 1); }
-  .items[data-reading="true"] { --expand: 720ms cubic-bezier(.22, .68, .19, 1); }
-  .card {
-    transform: scale(var(--card-scale, 1));
-    transition: transform 600ms cubic-bezier(.25,.46,.45,.94),
-      translate var(--expand), opacity 340ms ease, width var(--expand);
-  }
+  /* ProjectCard moves the photo and title with this same timing. */
+  .items { --expand: 420ms var(--studio-ease-drawer); }
+  .items[data-reading="true"] { --expand: 560ms var(--studio-ease-drawer); }
+  .card { transition: translate var(--expand), opacity 260ms ease; }
   .icon { transition: opacity 180ms ease; }
   .strip, .caption, .trigger, .label { transition: translate var(--expand); }
-  .cover { transition: clip-path var(--expand), height var(--expand); }
-  .photo { transition: left var(--expand), width var(--expand); }
-  .expanded { animation: expand 260ms ease-out; }
-  .expandedFrame { animation: grow 320ms cubic-bezier(.22, .61, .36, 1); }
-  @keyframes expand { from { opacity: 0; } }
-  @keyframes grow { from { scale: .94; } }
-  .copy, .controls { animation: reveal 460ms cubic-bezier(.22, .61, .36, 1) 260ms both; }
-  .controls { animation-delay: 320ms; }
+  .cover { transition: clip-path var(--expand); }
+  .cover[data-empty] { transition: clip-path var(--expand), height var(--expand); }
+  /* The dialog closes at once, so the page answers again, and fades from the top layer. */
+  .expanded, .expanded::backdrop, .expandedFrame {
+    transition: opacity 180ms var(--studio-ease-out), scale 180ms var(--studio-ease-out),
+      display 180ms allow-discrete, overlay 180ms allow-discrete;
+  }
+  .expanded:not([open]) { pointer-events: none; }
+  .expanded:not([open]), .expanded:not([open])::backdrop { opacity: 0; }
+  .expanded:not([open]) .expandedFrame { scale: .97; }
+  .expanded[open], .expanded[open]::backdrop, .expanded[open] .expandedFrame { transition-duration: 260ms; }
+  @starting-style {
+    .expanded[open], .expanded[open]::backdrop { opacity: 0; }
+    .expanded[open] .expandedFrame { scale: .95; }
+  }
+  .controls svg, .expandedClose { transition: scale 140ms var(--studio-ease-out); }
+  .controls button:not([aria-disabled="true"]):active svg, .expandedClose:active { scale: .9; }
+  .copy, .controls { animation: reveal 340ms var(--studio-ease-out) 160ms both; }
+  .controls { animation-delay: 200ms; }
   @keyframes reveal {
     from { opacity: 0; translate: 12px 0; }
     to { opacity: 1; translate: 0 0; }
@@ -308,8 +319,8 @@
 
 
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .items { --expand: 420ms cubic-bezier(.32, 0, .18, 1); }
-  .items[data-reading="true"] { --expand: 580ms cubic-bezier(.22, .68, .19, 1); }
-  .copy, .controls { animation-duration: 360ms; animation-delay: 200ms; }
-  .controls { animation-delay: 240ms; }
+  .items { --expand: 380ms var(--studio-ease-drawer); }
+  .items[data-reading="true"] { --expand: 480ms var(--studio-ease-drawer); }
+  .copy, .controls { animation-duration: 300ms; animation-delay: 120ms; }
+  .controls { animation-delay: 160ms; }
 }

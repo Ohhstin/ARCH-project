@@ -5,6 +5,12 @@
   --font-mono: var(--font-roboto);
 }
 
+/* Shared motion curves: quick to answer, long to settle. */
+:root {
+  --studio-ease-out: cubic-bezier(.23, 1, .32, 1);
+  --studio-ease-drawer: cubic-bezier(.32, .72, 0, 1);
+}
+
 body { font-family: var(--font-roboto); }
 .malayalam { font-family: var(--font-malayalam), var(--font-roboto), sans-serif; }
 /* While the intro loader plays: black behind the page, no vertical scrolling. */
@@ -18,6 +24,8 @@ html.intro-loading body { background: #000; }
 :root:active-view-transition-type(studio-projects-in) .studio-page { view-transition-class: studio-projects-in; }
 :root:active-view-transition-type(studio-up) .studio-page { view-transition-class: studio-up; }
 :root:active-view-transition-type(studio-down) .studio-page { view-transition-class: studio-down; }
+/* Clicks during a slide reach the page, so it can be turned around at any moment. */
+::view-transition { pointer-events: none; }
 ::view-transition-group(studio-page) { animation: none; }
 
 ::view-transition-old(.studio-projects-out) { --studio-travel: 100vw 0; }
@@ -28,21 +36,21 @@ html.intro-loading body { background: #000; }
 ::view-transition-new(.studio-up), ::view-transition-old(.studio-down) { --studio-travel: 0 100vh; }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(.studio-projects-in), ::view-transition-old(.studio-projects-out),
-  ::view-transition-old(.studio-up), ::view-transition-old(.studio-down) {
-    animation: studio-slide-out 380ms ease-in-out both, studio-fade-out 130ms ease-out 130ms both;
+  /* Both pages travel together, edge to edge, like one sheet. */
+  ::view-transition-old(studio-page), ::view-transition-new(studio-page) {
+    background: white;
+    mix-blend-mode: normal;
+    animation: studio-slide-out 460ms var(--studio-ease-drawer) both;
   }
-
-  ::view-transition-new(.studio-projects-in), ::view-transition-new(.studio-projects-out),
-  ::view-transition-new(.studio-up), ::view-transition-new(.studio-down) {
-    animation: studio-slide-in 320ms ease-in-out 380ms both, studio-fade-in 100ms linear 380ms both;
-  }
+  /* A scrolled page leaves from where it was, not from its top. */
+  ::view-transition-old(studio-page) { top: var(--studio-scroll, 0px); }
+  ::view-transition-new(studio-page) { animation-name: studio-slide-in; }
+  /* A page longer than the screen must not cover the one it is following. */
+  ::view-transition-old(.studio-down) { z-index: 1; }
 }
 
 @keyframes studio-slide-out { to { translate: var(--studio-travel); } }
 @keyframes studio-slide-in { from { translate: var(--studio-travel); } }
-@keyframes studio-fade-out { to { opacity: 0; } }
-@keyframes studio-fade-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }

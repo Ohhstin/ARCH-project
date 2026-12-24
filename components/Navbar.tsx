@@ -88,8 +88,11 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     if (motion && navigate(studioPath(studio, href), motion)) event.preventDefault();
   }
 
+  // Load the pages in full once the menu opens, so a slide starts without a pause.
+  const prefetch = panel === "menu" ? true : null;
+
   function sectionLink(label: string, href: string, index: number) {
-    return <Link key={label} href={studioPath(studio, href)} aria-current={href === activePage ? "page" : undefined}
+    return <Link key={label} href={studioPath(studio, href)} prefetch={prefetch} aria-current={href === activePage ? "page" : undefined}
       onNavigate={event => openSection(event, href, index)}>{label}</Link>;
   }
 
@@ -108,7 +111,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
       {sections.map(([label, href], index) => href !== furniturePath && href !== "/contact" && sectionLink(label, href, index))}
-      <Link href={studioPath(otherStudio)} onNavigate={switchStudio}>{studio === "end" ? studioNames.muttom : "END"}</Link>
+      <Link href={studioPath(otherStudio)} prefetch={prefetch} onNavigate={switchStudio}>{studio === "end" ? studioNames.muttom : "END"}</Link>
       {sectionLink("Contact", "/contact", sections.findIndex(([, href]) => href === "/contact"))}
     </nav>
     {showFilters && <>

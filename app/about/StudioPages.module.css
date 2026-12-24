@@ -16,9 +16,9 @@
 .studyImage { display: block; width: 100%; aspect-ratio: 10 / 7; background: #ddd; }
 .studyName { margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 14px; text-transform: uppercase; cursor: pointer; }
 .studyName::before { content: ""; background: black; width: 8px; height: 8px; }
-.plus { display: inline-block; transition: transform 150ms ease; }
+.plus { display: inline-block; transition: transform 200ms var(--studio-ease-out); }
 .study button[aria-expanded=true] .plus, .person[open] .plus { transform: rotate(45deg); }
-.reveal { display: grid; grid-template-rows: 0fr; transform: translateY(20px); opacity: 0; transition: grid-template-rows 220ms, opacity 180ms, transform 220ms; }
+.reveal { display: grid; grid-template-rows: 0fr; transform: translateY(20px); opacity: 0; transition: grid-template-rows 260ms var(--studio-ease-out), opacity 180ms ease, transform 260ms var(--studio-ease-out); }
 .reveal[data-open=true] { grid-template-rows: 1fr; transform: translateY(0); opacity: 1; }
 .reveal > div { overflow: hidden; }
 .reveal p { margin-top: 12px; font-size: 13px; line-height: 16px; white-space: pre-line; }
@@ -86,7 +86,7 @@
 }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: no-preference) {
-  .person[open] .profile, .preview .portrait { animation: appear 260ms ease-out; }
+  .person[open] .profile, .preview .portrait { animation: appear 180ms ease-out; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal, .plus { transition: none; animation: none; }

@@ -13,7 +13,6 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const pathname = usePathname();
   const router = useRouter();
   const pendingCommit = useRef<(() => void) | null>(null);
-  const activeTransition = useRef<ViewTransition | null>(null);
 
   useLayoutEffect(() => {
     pendingCommit.current?.();
@@ -22,8 +21,10 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   function navigate(href: string, motion: string) {
     if (!document.startViewTransition || !CSS.supports("view-transition-class: studio-up") ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    if (activeTransition.current) return true;
+    // A new choice takes over from a slide that is still running or loading.
+    pendingCommit.current?.();
 
+    document.documentElement.style.setProperty("--studio-scroll", `${-window.scrollY}px`);
     const transition = document.startViewTransition({
       types: [motion],
       update: () => new Promise<void>(resolve => {
@@ -38,10 +39,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         router.push(href);
       }),
     });
-    activeTransition.current = transition;
-    function clearTransition() { activeTransition.current = null; }
     void transition.ready.catch(() => {});
-    void transition.finished.then(clearTransition, clearTransition);
     return true;
   }
 
