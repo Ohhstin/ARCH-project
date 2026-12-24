@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -212,28 +211,6 @@ export function TextAreaField({
       <p className="mt-1.5 text-right text-xs text-muted-foreground tabular-nums max-w-2xl">
         {value.length} characters
       </p>
-    </FieldRow>
-  );
-}
-
-export function SwitchField({
-  label,
-  help,
-  checked,
-  onChange,
-}: {
-  label: string;
-  help?: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <FieldRow label={label} help={help} htmlFor={id}>
-      <div className="flex h-9 items-center gap-3">
-        <Switch id={id} checked={checked} onCheckedChange={onChange} />
-        <span className="text-sm text-muted-foreground">{checked ? "On" : "Off"}</span>
-      </div>
     </FieldRow>
   );
 }

@@ -191,7 +191,7 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
     }
     setCreating(true);
     const id = crypto.randomUUID();
-    const draft: Project = { id, ...fields, imageUrl: "", featured: false, sections: [] };
+    const draft: Project = { id, ...fields, imageUrl: "", sections: [] };
     const saved = await ed.save([draft, ...projects]);
     setCreating(false);
     if (saved) router.push(`/admin/projects/${id}`);

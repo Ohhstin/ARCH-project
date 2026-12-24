@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import { usePathname } from "next/navigation";
 import type { Studio } from "@/lib/studio";
 
-export const StudioContext = createContext<Studio>("end");
+const StudioContext = createContext<Studio>("end");
 
 // /end and /muttam rewrite to the same pages, so a client-side switch between
 // them never re-renders the root template that supplies `value`. Read the

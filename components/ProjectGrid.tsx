@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Project } from "@/lib/projects";
+import type { Project } from "@/lib/cms-data";
 import ProjectCard from "./ProjectCard";
 import styles from "./ProjectArchive.module.css";
 
@@ -37,10 +37,6 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
         [project.title, project.location, project.year, project.description, project.status, project.client, ...types, ...disciplines]
           .some(value => value?.toLowerCase().includes(word))));
   });
-
-  if (discipline) {
-    visible.sort((a, b) => (a.disciplineOrder?.[discipline] ?? Infinity) - (b.disciplineOrder?.[discipline] ?? Infinity));
-  }
 
   const selected = selection?.query === query ? selection.slug : null;
   const activeSlug = visible.some(project => getSlug(project) === selected) ? selected : null;

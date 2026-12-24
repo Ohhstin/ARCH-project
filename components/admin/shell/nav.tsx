@@ -38,7 +38,7 @@ export const navGroups: SidebarNavGroup[] = [
   },
 ];
 
-export const navItems = navGroups.flatMap((g) => g.items);
+const navItems = navGroups.flatMap((g) => g.items);
 
 export function findNavItem(pathname: string): SidebarNavItem | undefined {
   return [...navItems]

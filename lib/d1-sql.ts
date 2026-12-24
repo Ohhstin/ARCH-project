@@ -10,7 +10,7 @@ class Raw {
 
 export type Built = { text: string; values: unknown[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Row = Record<string, any>;
+type Row = Record<string, any>;
 /** Runs statements in order, as one batch, and returns each one's rows. */
 export type Executor = (statements: Built[]) => Promise<Row[][]>;
 

@@ -60,8 +60,7 @@ export async function verifySessionToken(token: string | undefined | null): Prom
   const signature = parts.pop();
   const expiry = Number(parts.at(-1));
   if (!signature || !Number.isFinite(expiry) || expiry <= Date.now() / 1000) return null;
-  const studio = parts.length === 2 && parts[0] === "v1" ? "end"
-    : parts.length === 3 && parts[0] === "v2" ? parts[1] : null;
+  const studio = parts.length === 3 && parts[0] === "v2" ? parts[1] : null;
   if (studio !== "end" && studio !== "muttom") return null;
   return timingSafeEqual(signature, await hmac(parts.join("."))) ? studio : null;
 }
