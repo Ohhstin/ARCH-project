@@ -8,6 +8,8 @@ import styles from "./ProjectArchive.module.css";
 
 // Spring stiffness of the rail: higher values settle on a card sooner.
 const GLIDE_RATE = 5.5;
+// How quickly the cards shrink and grow with the scroll speed, in milliseconds.
+const SCALE_EASE = 130;
 // Repeated cards on each side of the rail, so narrow cards still fill the page
 // on both sides when the rail wraps around.
 const LOOP_COPIES = 3;
@@ -274,6 +276,33 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
     let previous = rail.scrollLeft;
     let lastTime = performance.now();
     let settle: ReturnType<typeof setTimeout>;
+    let cardScale = 1;
+    let scaleTarget = 1;
+    let scaleFrame = 0;
+    let lastScale = 0;
+    // Written to each card rather than to a variable on the rail: a variable is
+    // inherited, so every change would restyle everything inside every card.
+    function setCardScale(scale: number) {
+      cardScale = scale;
+      for (const item of rail.children) {
+        const card = item.querySelector<HTMLElement>("[data-card]");
+        if (card) card.style.transform = scale === 1 ? "" : `scale(${scale.toFixed(4)})`;
+      }
+    }
+    function easeScale(now: number) {
+      const elapsed = Math.max(0, Math.min(48, now - lastScale));
+      lastScale = now;
+      const next = scaleTarget + (cardScale - scaleTarget) * Math.exp(-elapsed / SCALE_EASE);
+      const done = Math.abs(next - scaleTarget) < 0.0005;
+      setCardScale(done ? scaleTarget : next);
+      scaleFrame = done ? 0 : requestAnimationFrame(easeScale);
+    }
+    function scaleTo(scale: number) {
+      scaleTarget = scale;
+      if (scaleFrame || scale === cardScale) return;
+      lastScale = performance.now();
+      scaleFrame = requestAnimationFrame(easeScale);
+    }
     function animateScroll() {
       const wrapped = wrap(rail.scrollLeft);
       if (Math.abs(wrapped - rail.scrollLeft) > 1) {
@@ -288,12 +317,9 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       const speed = distance * 16 / Math.max(1, now - lastTime);
       previous = rail.scrollLeft;
       lastTime = now;
-      const scale = 1 - (0.132 / 0.752) * Math.min(speed / 44, 1);
-      rail.style.setProperty("--card-scale", String(scale));
+      scaleTo(1 - (0.132 / 0.752) * Math.min(speed / 44, 1));
       clearTimeout(settle);
-      settle = setTimeout(() => {
-        rail.style.removeProperty("--card-scale");
-      }, 400);
+      settle = setTimeout(() => scaleTo(1), 120);
     }
     rail.addEventListener("pointerdown", press);
     rail.addEventListener("pointermove", drag);
@@ -312,7 +338,14 @@ export default function ProjectGrid({ projects }: { projects: Project[] }) {
       rail.removeEventListener("wheel", wheel);
       rail.removeEventListener("scroll", animateScroll);
       clearTimeout(settle);
-      rail.style.removeProperty("--card-scale");
+      cancelAnimationFrame(scaleFrame);
+      if (cardScale === 1) return;
+      // Opened mid-scroll: let the cards ease back to full size from where they are.
+      const from = `scale(${cardScale})`;
+      setCardScale(1);
+      for (const card of rail.querySelectorAll("[data-card]")) {
+        card.animate([{ transform: from }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+      }
     };
   }, [activeSlug, loops, query, cards.length]);
 
