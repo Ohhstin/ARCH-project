@@ -2,11 +2,11 @@ import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import CTASection from "@/components/CTASection";
 import PageTransition from "@/components/PageTransition";
-import { getPortfolioProjects } from "@/lib/portfolio";
+import { getProjects } from "@/lib/cms-data";
 import styles from "./Furniture.module.css";
 
 export default async function FurniturePage() {
-  const projects = await getPortfolioProjects();
+  const projects = await getProjects();
   const pieces = projects.filter(project =>
     project.disciplines?.some(discipline => discipline === "furniture" || discipline === "products"),
   );

@@ -10,7 +10,7 @@ class Raw {
 
 export type Built = { text: string; values: unknown[] };
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type Row = Record<string, any>;
+type Row = Record<string, any>;
 /** Runs statements in order, as one batch, and returns each one's rows. */
 export type Executor = (statements: Built[]) => Promise<Row[][]>;
 
@@ -99,5 +99,3 @@ export function createSql(exec: Executor = d1Executor) {
   sql.transaction = (queries: Query[]) => exec(queries.map((q) => q.built));
   return sql;
 }
-
-export type Sql = ReturnType<typeof createSql>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStudio } from "@/components/studio-context";
 import { studioPath } from "@/lib/studio";
 import Image from "next/image";
@@ -19,7 +19,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
@@ -216,28 +215,6 @@ export function TextAreaField({
   );
 }
 
-export function SwitchField({
-  label,
-  help,
-  checked,
-  onChange,
-}: {
-  label: string;
-  help?: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  const id = useId();
-  return (
-    <FieldRow label={label} help={help} htmlFor={id}>
-      <div className="flex h-9 items-center gap-3">
-        <Switch id={id} checked={checked} onCheckedChange={onChange} />
-        <span className="text-sm text-muted-foreground">{checked ? "On" : "Off"}</span>
-      </div>
-    </FieldRow>
-  );
-}
-
 // ── Images ─────────────────────────────────────────────────────────────────
 
 // Vercel rejects request bodies over ~4.5 MB before our route runs (a plain
@@ -290,6 +267,15 @@ export async function uploadImage(original: File): Promise<string | null> {
   return body.url as string;
 }
 
+/** The newest value of a prop, for use after an upload: the page may have been edited meanwhile. */
+export function useLatest<T>(value: T) {
+  const ref = useRef(value);
+  useEffect(() => {
+    ref.current = value;
+  });
+  return ref;
+}
+
 export const ACCEPT = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 
 export function ImageInput({
@@ -311,6 +297,7 @@ export function ImageInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const latestOnChange = useLatest(onChange);
 
   async function handle(file: File | undefined) {
     if (!file) return;
@@ -319,7 +306,7 @@ export function ImageInput({
     const url = await uploadImage(file);
     setBusy(false);
     onBusyChange?.(false);
-    if (url) onChange(url);
+    if (url) latestOnChange.current(url);
   }
 
   return (
@@ -418,6 +405,7 @@ export function GalleryField({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const addImages = useLatest((urls: string[]) => onChange([...value, ...urls]));
 
   async function addFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -428,7 +416,7 @@ export function GalleryField({
       if (url) urls.push(url);
     }
     setBusy(false);
-    onChange([...value, ...urls]);
+    addImages.current(urls);
   }
 
   function move(i: number, dir: -1 | 1) {

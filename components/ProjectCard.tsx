@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import type { Project } from "@/lib/projects";
+import type { Project } from "@/lib/cms-data";
 import ExpandedPhoto from "./ExpandedPhoto";
 import { projectPages, projectPhotos, type ProjectPage } from "@/lib/project-pages";
 import { sampleSections } from "./project-story";

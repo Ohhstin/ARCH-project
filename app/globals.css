@@ -1,4 +1,8 @@
-@import "tailwindcss";
+/* Only the public site's files: app/admin/admin.css covers the CMS. */
+@import "tailwindcss" source(none);
+@source "./**/*.tsx";
+@source not "./admin";
+@source "../components/*.tsx";
 
 @theme inline {
   --font-sans: var(--font-roboto);

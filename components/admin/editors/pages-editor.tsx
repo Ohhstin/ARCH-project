@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { ACCEPT, FieldSection, ListEditor, uploadImage } from "../editor/fields";
+import { ACCEPT, FieldSection, ListEditor, uploadImage, useLatest } from "../editor/fields";
 
 const STYLES: { value: TextStyle; label: string; placeholder: string }[] = [
   { value: "title", label: "Title", placeholder: "Materials and light" },
@@ -32,6 +32,7 @@ function PhotoPicker({ photos, value, onChange }: {
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
+  const latestOnChange = useLatest(onChange);
   const choices = value && !photos.includes(value) ? [...photos, value] : photos;
 
   async function upload(file: File | undefined) {
@@ -39,7 +40,7 @@ function PhotoPicker({ photos, value, onChange }: {
     setBusy(true);
     const url = await uploadImage(file);
     setBusy(false);
-    if (url) onChange(url);
+    if (url) latestOnChange.current(url);
   }
 
   const tile = "relative h-14 w-20 shrink-0 overflow-hidden rounded-md border transition-colors hover:border-foreground/40";

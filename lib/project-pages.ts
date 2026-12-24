@@ -1,7 +1,7 @@
 // The pages of an opened project: which photo each one shows and how its text
 // is styled. Shared by the CMS and the public site.
 
-export const TEXT_STYLES = ["title", "large", "paragraph"] as const;
+const TEXT_STYLES = ["title", "large", "paragraph"] as const;
 export type TextStyle = (typeof TEXT_STYLES)[number];
 
 export interface TextBlock {

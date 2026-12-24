@@ -191,7 +191,7 @@ export function ProjectsList({ initial }: { initial: Project[] }) {
     }
     setCreating(true);
     const id = crypto.randomUUID();
-    const draft: Project = { id, ...fields, imageUrl: "", featured: false, sections: [] };
+    const draft: Project = { id, ...fields, imageUrl: "", sections: [] };
     const saved = await ed.save([draft, ...projects]);
     setCreating(false);
     if (saved) router.push(`/admin/projects/${id}`);
@@ -316,7 +316,7 @@ export function ProjectEditor({ all, id }: { all: Project[]; id: string }) {
 
   const p = project;
   const set = (changes: Partial<Project>) =>
-    ed.setValue(ed.value.map((x) => (x.id === id ? { ...x, ...changes } : x)));
+    ed.setValue((projects) => projects.map((x) => (x.id === id ? { ...x, ...changes } : x)));
 
   async function setCover(imageUrl: string) {
     if (!imageUrl) return set({ imageUrl, imageWidth: undefined, imageHeight: undefined });

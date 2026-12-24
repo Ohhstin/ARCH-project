@@ -36,8 +36,11 @@ export function AppSidebar({ brand }: { brand: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studio: next }),
     });
+    // A full page load, so no screen keeps the other studio's content.
+    /* eslint-disable @next/next/no-location-assign-relative-destination */
     if (response.ok) window.location.assign("/admin/dashboard");
     else if (response.status === 401) window.location.assign("/admin");
+    /* eslint-enable @next/next/no-location-assign-relative-destination */
   }
 
   return (
