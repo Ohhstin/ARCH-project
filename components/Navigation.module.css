@@ -51,6 +51,8 @@
  .disciplines {flex-direction:column;align-items:stretch;gap:0;}
  .categories {padding-inline:0;}
  .disciplines a {display:flex;align-items:center;}
+ /* The studio names above already link to END here. */
+ .disciplines .barOnly {display:none;}
  .discipline {min-height:44px;text-align:left;}
  .search {position:relative;top:auto;right:auto;margin:14px 4px;}
  .mobileToggle {display:grid;place-items:center;top:0;right:0;width:max(44px,calc(10vw + 13px));height:44px;}
