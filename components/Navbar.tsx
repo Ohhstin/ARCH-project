@@ -126,9 +126,9 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
           </Link>)}
         </div>
         {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>
-          <Link className={`${styles.discipline} ${styles.barOnly}`} href={studioPath("end")} onNavigate={switchStudio}>END Design</Link>
           {muttamCategories.map(name => <button key={name} type="button" className={styles.discipline}
             aria-pressed={type === name.toLowerCase()} onClick={() => chooseCategory(name)}>{name}</button>)}
+          <Link className={`${styles.discipline} ${styles.barOnly}`} href={studioPath("end")} onNavigate={switchStudio}>END Design</Link>
         </div> : <div className={styles.disciplines}>
           {disciplines.map(name => {
             const destination = name === "Landscape" ? "muttom" : name === "Architecture" ? "end" : studio;
