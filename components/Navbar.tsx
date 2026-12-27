@@ -110,9 +110,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
       <span className={styles.menuIcon} aria-hidden="true"><span /><span /><span /></span>
     </button>
     <nav id="studio-menu" className={styles.menu} data-open={panel === "menu"} inert={panel !== "menu"} aria-label="Main navigation">
-      {sections.map(([label, href], index) => href !== furniturePath && href !== "/contact" && sectionLink(label, href, index))}
-      <Link href={studioPath(otherStudio)} prefetch={prefetch} onNavigate={switchStudio}>{studio === "end" ? studioNames.muttom : "END"}</Link>
-      {sectionLink("Contact", "/contact", sections.findIndex(([, href]) => href === "/contact"))}
+      {sections.map(([label, href], index) => href !== furniturePath && sectionLink(label, href, index))}
     </nav>
     {showFilters && <>
       <button ref={filterToggle} type="button" aria-label="Project filters" aria-expanded={panel === "filters"} aria-controls="project-filters" className={styles.mobileToggle}
