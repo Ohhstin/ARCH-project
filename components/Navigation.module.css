@@ -26,7 +26,7 @@
 .discipline,.search input { font-size:12px; text-transform:uppercase; }
 .discipline { padding:6px 4px; line-height:16px; letter-spacing:.025em; color:#6b6b6b; cursor:pointer; }
 .discipline:hover,.discipline[aria-pressed=true] { color:#000; }
-.mobileToggle { display:none; }
+.mobileToggle,.studios { display:none; }
 .search { position:absolute; right:10px; top:22px; display:flex; align-items:center; gap:8px; }
 .search input { width:110px; outline:none; }
 .search input::placeholder {color:#9e9e9e;}
@@ -43,6 +43,11 @@
  .menuIcon {width:34px;height:16px;}
  .filters {inset:0 0 0 auto;width:210px;padding:44px 24px 0;z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .18s var(--studio-ease-out),visibility .18s;}
  .filters[data-open=true] {transform:none;visibility:visible;transition-duration:.26s;}
+ /* Both studio names, split by a line as on the opening screen; the current one is black. */
+ .studios {display:flex;align-items:center;margin-bottom:8px;font-size:15px;font-weight:700;line-height:20px;letter-spacing:-.02em;white-space:nowrap;}
+ .studios a {display:flex;align-items:center;min-height:44px;padding:0 8px 0 4px;color:#808080;}
+ .studios a + a {padding:0 4px 0 8px;background:linear-gradient(#000,#000) left / 1px 18px no-repeat;}
+ .studios a:is(:hover,:focus-visible,[aria-current]) {color:#000;}
  .disciplines {flex-direction:column;align-items:stretch;gap:0;}
  .categories {padding-inline:0;}
  .disciplines a {display:flex;align-items:center;}

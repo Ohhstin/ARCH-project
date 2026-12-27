@@ -1,8 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import type { Studio } from "@/lib/studio";
-import { gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, studioWords, wordmarkScale } from "./intro-motion";
+import { studioWords, type Studio } from "@/lib/studio";
+import { gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
 
