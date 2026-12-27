@@ -1,7 +1,7 @@
 "use client";
 
 import { useStudio } from "@/components/studio-context";
-import { studioPath, studioNames } from "@/lib/studio";
+import { studioPath, studioNames, studioWords, type Studio } from "@/lib/studio";
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -13,6 +13,7 @@ const furniturePath = "/furniture";
 const sections = [
   ["Projects", "/"], ["Furniture", furniturePath], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
+const studios: Studio[] = ["end", "muttom"];
 const disciplines = ["Architecture", "Interiors", "Landscape"];
 // studio Muttam's archive is filtered by category (a project's Typology) instead.
 const muttamCategories = ["Private Residential", "Residential Communities", "Commercial and Institutional", "Recreational and Public"];
@@ -118,6 +119,12 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
         <span className={styles.filterIcon} aria-hidden="true"><span /><span /><span /></span>
       </button>
       <div id="project-filters" className={styles.filters} data-open={panel === "filters"}>
+        <div className={styles.studios} role="group" aria-label="Choose a studio">
+          {studios.map(name => <Link key={name} href={studioPath(name)} aria-label={studioNames[name]} aria-current={name === studio ? "true" : undefined}
+            onNavigate={event => name === studio ? setPanel(null) : switchStudio(event)}>
+            <span className={studioWords[name].className} lang={studioWords[name].lang}>{studioWords[name].text}</span>
+          </Link>)}
+        </div>
         {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>
           <Link className={styles.discipline} href={studioPath("end")} onNavigate={switchStudio}>END Design</Link>
           {muttamCategories.map(name => <button key={name} type="button" className={styles.discipline}

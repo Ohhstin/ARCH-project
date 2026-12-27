@@ -10,12 +10,6 @@ CustomEase.create("fastInOut", "M0,0 C0.094,0.026 0.124,0.127 0.157,0.29 0.197,0
 
 export { gsap };
 
-/** Each studio's name as its wordmark shows it; studio Muttam's is in Malayalam. */
-export const studioWords: Record<Studio, { text: string; lang: string; className: string }> = {
-  end: { text: "END Design Lab", lang: "en", className: "" },
-  muttom: { text: "മുറ്റം", lang: "ml", className: "malayalam" },
-};
-
 /** Set by the splash when a studio name has grown into the loader's wordmark. */
 export const handoff: { studio: Studio | null } = { studio: null };
 

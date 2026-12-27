@@ -2,8 +2,8 @@
 
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { studioNames, studioPath, type Studio } from "@/lib/studio";
-import { gsap, handoff, hideLetters, rollIn, rollLetters, studioWords, wordmarkScale } from "./intro-motion";
+import { studioNames, studioPath, studioWords, type Studio } from "@/lib/studio";
+import { gsap, handoff, hideLetters, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./SplashScreen.module.css";
 
