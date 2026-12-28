@@ -41,7 +41,7 @@
  .header::before {content:"";position:fixed;inset:0 0 auto;height:44px;background:#fff;z-index:25;}
  .toggle {top:0;left:5vw;font-size:16px;line-height:22px;} .menu {padding-left:5vw;}
  .menuIcon {width:34px;height:16px;}
- .filters {inset:0 0 0 auto;width:256px;padding:44px 24px 0;z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .18s var(--studio-ease-out),visibility .18s;}
+ .filters {inset:0 0 0 auto;width:268px;padding:44px 24px 0;z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .18s var(--studio-ease-out),visibility .18s;}
  .filters[data-open=true] {transform:none;visibility:visible;transition-duration:.26s;}
  /* Both studio names, split by a line as on the opening screen; the current one is black. */
  .studios {display:flex;align-items:center;margin-bottom:8px;font-size:15px;font-weight:700;line-height:20px;letter-spacing:-.02em;white-space:nowrap;}
