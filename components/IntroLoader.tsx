@@ -1,8 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { studioWords, type Studio } from "@/lib/studio";
-import { gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
+import { introWords, type Studio } from "@/lib/studio";
+import { ROLL_OUT, gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
 
@@ -87,7 +87,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
         gsap.set(panel.current, { autoAlpha: 0 });
         gsap.set(letters.top, { yPercent: 120 });
         gsap.set(letters.bottom, { yPercent: 0 });
-        intro.to(letters.bottom, { yPercent: -150, ease: "expo.out", duration: 1.6, stagger: 0.0475 }, 0)
+        intro.to(letters.bottom, { yPercent: ROLL_OUT, ease: "expo.out", duration: 1.6, stagger: 0.0475 }, 0)
           .to(letters.top, { yPercent: 0, ease: "expo.out", duration: 1.6, stagger: 0.0475 }, "<")
           .to(titleLines, { yPercent: 0, ease: "expo.out", duration: 1.2, stagger: 0.075 }, 0.1);
       } else {
@@ -165,7 +165,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
     <noscript><style>{`.${styles.panel},.${styles.loader}{display:none}`}</style></noscript>
     <div ref={panel} className={styles.panel} />
     <div ref={root} className={styles.loader} aria-hidden="true">
-      <div className={styles.logo}><RollWord {...studioWords[studio]} /></div>
+      <div className={styles.logo}><RollWord {...introWords[studio]} /></div>
       <div className={styles.overlay} />
       <div className={styles.meta}>
         <div className={styles.grid}><div className={styles.title}><Lines lines={title} /></div></div>

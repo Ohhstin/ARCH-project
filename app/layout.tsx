@@ -10,7 +10,7 @@ const roboto = Roboto({
   subsets: ["latin"],
 });
 
-// Only for studio Muttam's logo (മുറ്റം); applied with the .malayalam class.
+// Only for studio Muttam's logo (മുറ്റം); applied with the .malayalam classes.
 const malayalam = Noto_Sans_Malayalam({
   variable: "--font-malayalam",
   subsets: ["malayalam"],

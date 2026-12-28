@@ -8,6 +8,12 @@ export const studioWords: Record<Studio, { text: string; lang: string; className
   muttom: { text: "മുറ്റം", lang: "ml", className: "malayalam" },
 };
 
+/** The wordmarks on the opening screen and loader, where studio Muttam's is written in full. */
+export const introWords: typeof studioWords = {
+  end: studioWords.end,
+  muttom: { text: `studio ${studioWords.muttom.text}`, lang: "ml", className: "malayalam-mixed" },
+};
+
 /** Opens a project in the home page archive. */
 export function projectPath(project: { id: string; sourceSlug?: string }) {
   return "?project=" + encodeURIComponent(project.sourceSlug || project.id);
