@@ -17,6 +17,8 @@
 
 body { font-family: var(--font-roboto); }
 .malayalam { font-family: var(--font-malayalam), var(--font-roboto), sans-serif; }
+/* Roboto first, so Latin letters beside the Malayalam match END Design Lab. */
+.malayalam-mixed { font-family: var(--font-roboto), var(--font-malayalam), sans-serif; }
 /* While the intro loader plays: black behind the page, no vertical scrolling. */
 html.intro-loading { overflow: hidden; }
 html.intro-loading body { background: #000; }

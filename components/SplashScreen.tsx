@@ -3,7 +3,7 @@
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { studioNames, studioPath, studioWords, type Studio } from "@/lib/studio";
-import { gsap, handoff, hideLetters, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
+import { ROLL_OUT, gsap, handoff, hideLetters, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./SplashScreen.module.css";
 
@@ -63,7 +63,7 @@ export default function SplashScreen() {
         router.push(studioPath(studio));
       },
     })
-      .to(rollLetters(other).bottom, { yPercent: -150, ease: "fastInOut", duration: 0.8, stagger: 0.015 }, 0)
+      .to(rollLetters(other).bottom, { yPercent: ROLL_OUT, ease: "fastInOut", duration: 0.8, stagger: 0.015 }, 0)
       .to(divider.current, { scaleY: 0, ease: "fastInOut", duration: 0.6 }, 0)
       .to(root.current, { backgroundColor: "#000", ease: "alpha", duration: 0.6 }, 0)
       .to(chosen, {

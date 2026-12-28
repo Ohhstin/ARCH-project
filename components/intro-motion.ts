@@ -22,7 +22,7 @@ export function loaderMargin(width: number) {
 
 /**
  * The wordmark's scale from a measured box: as wide as the margins allow, but no taller
- * than 18% of the screen (a short word such as മുറ്റം would otherwise fill it).
+ * than 18% of the screen (a short word would otherwise fill it).
  * Splash and loader both use it, so the hand-off lands on the same spot.
  */
 export function wordmarkScale(width: number, height: number, viewportWidth: number, viewportHeight: number) {
@@ -37,14 +37,16 @@ export function rollLetters(root: Element | Document) {
   };
 }
 
+/** How far letters leave upwards: enough for descenders such as "g" and റ്റ to clear the clip. */
+export const ROLL_OUT = -165;
+
 export function hideLetters(letters: ReturnType<typeof rollLetters>) {
   gsap.set(letters.top, { yPercent: 120 });
   gsap.set(letters.bottom, { yPercent: 240 });
 }
 
-// The top copy leaves to -150% (not -120%) so descenders such as "g" clear the clip.
 export function rollIn(timeline: gsap.core.Timeline, letters: ReturnType<typeof rollLetters>, position: gsap.Position) {
   return timeline
-    .to(letters.top, { yPercent: -150, ease: "expo.out", duration: 2, stagger: 0.0475 }, position)
+    .to(letters.top, { yPercent: ROLL_OUT, ease: "expo.out", duration: 2, stagger: 0.0475 }, position)
     .to(letters.bottom, { yPercent: 0, ease: "expo.out", duration: 2, stagger: 0.0475 }, "<");
 }
