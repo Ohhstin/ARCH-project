@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { introWords, type Studio } from "@/lib/studio";
+import { studioWords, type Studio } from "@/lib/studio";
 import { ROLL_OUT, gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
@@ -165,7 +165,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
     <noscript><style>{`.${styles.panel},.${styles.loader}{display:none}`}</style></noscript>
     <div ref={panel} className={styles.panel} />
     <div ref={root} className={styles.loader} aria-hidden="true">
-      <div className={styles.logo}><RollWord {...introWords[studio]} /></div>
+      <div className={styles.logo}><RollWord {...studioWords[studio]} /></div>
       <div className={styles.overlay} />
       <div className={styles.meta}>
         <div className={styles.grid}><div className={styles.title}><Lines lines={title} /></div></div>

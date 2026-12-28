@@ -2,7 +2,7 @@
 
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { studioNames, studioPath, introWords, type Studio } from "@/lib/studio";
+import { studioNames, studioPath, studioWords, type Studio } from "@/lib/studio";
 import { ROLL_OUT, gsap, handoff, hideLetters, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./SplashScreen.module.css";
@@ -78,7 +78,7 @@ export default function SplashScreen() {
     {studios.map((studio, index) => <Fragment key={studio}>
       {index > 0 && <span ref={divider} className={styles.divider} aria-hidden="true" />}
       <a href={studioPath(studio)} aria-label={studioNames[studio]} onClick={event => choose(event, studio)}>
-        <RollWord {...introWords[studio]} />
+        <RollWord {...studioWords[studio]} />
       </a>
     </Fragment>)}
     <div ref={panel} className={styles.panel} />
