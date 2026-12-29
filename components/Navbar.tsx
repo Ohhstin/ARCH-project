@@ -122,7 +122,7 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
         <div className={styles.studios} role="group" aria-label="Choose a studio">
           {studios.map(name => <Link key={name} href={studioPath(name)} aria-label={studioNames[name]} aria-current={name === studio ? "true" : undefined}
             onNavigate={event => name === studio ? setPanel(null) : switchStudio(event)}>
-            <span className={studioWords[name].className} lang={studioWords[name].lang}>{studioWords[name].text}</span>
+            <span>{studioWords[name].text}{studioWords[name].malayalam && <span className="malayalam-tall" lang="ml">{studioWords[name].malayalam}</span>}</span>
           </Link>)}
         </div>
         {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>

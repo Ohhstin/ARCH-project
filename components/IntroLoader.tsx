@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { studioWords, type Studio } from "@/lib/studio";
-import { ROLL_OUT, gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
+import { ROLL_IN, ROLL_OUT, gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
 
@@ -85,7 +85,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
       if (handedOver) {
         // The name arrives already full width: roll every letter over once, like on a fresh load.
         gsap.set(panel.current, { autoAlpha: 0 });
-        gsap.set(letters.top, { yPercent: 120 });
+        gsap.set(letters.top, { yPercent: ROLL_IN });
         gsap.set(letters.bottom, { yPercent: 0 });
         intro.to(letters.bottom, { yPercent: ROLL_OUT, ease: "expo.out", duration: 1.6, stagger: 0.0475 }, 0)
           .to(letters.top, { yPercent: 0, ease: "expo.out", duration: 1.6, stagger: 0.0475 }, "<")

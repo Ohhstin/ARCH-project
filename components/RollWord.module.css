@@ -2,10 +2,12 @@
 .word {
   position: relative; display: inline-block; vertical-align: middle;
   /* Room above for ascenders and below for descenders such as "g" and റ്റ. */
-  clip-path: inset(-0.08em -0.2em -0.36em);
+  clip-path: inset(-0.08em -0.2em -0.45em);
 }
 .row { display: flex; width: max-content; white-space: pre; font-weight: 800; letter-spacing: -0.02em; line-height: 0.73; }
 .top { position: relative; }
 .bottom { position: absolute; inset: 0 auto auto 0; }
 .letter { display: block; will-change: transform; }
+/* Enlarged Malayalam letters: the same box height and baseline as the rest of the row. */
+.tall { height: 0.575em; line-height: 0.43; }
 .space { display: block; width: 0.26em; }
