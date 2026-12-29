@@ -13,16 +13,20 @@ function letters(text: string) {
   return result;
 }
 
-function Letters({ text }: { text: string }) {
-  return letters(text).map((char, index) => char === " "
-    ? <span key={index} className={styles.space} />
-    : <span key={index} className={styles.letter} data-letter>{char}</span>);
+function Letters({ text, malayalam = "" }: { text: string; malayalam?: string }) {
+  return <>
+    {letters(text).map((char, index) => char === " "
+      ? <span key={index} className={styles.space} />
+      : <span key={index} className={styles.letter} data-letter>{char}</span>)}
+    {letters(malayalam).map((char, index) =>
+      <span key={index} className={`${styles.letter} ${styles.tall} malayalam-tall`} lang="ml" data-letter>{char}</span>)}
+  </>;
 }
 
 /** Decorative: give the surrounding link or heading the accessible name. */
-export default function RollWord({ text, className = "", lang }: { text: string; className?: string; lang?: string }) {
-  return <span className={`${styles.word} ${className}`} lang={lang} aria-hidden="true" data-roll-word>
-    <span className={`${styles.row} ${styles.top}`} data-roll="top"><Letters text={text} /></span>
-    <span className={`${styles.row} ${styles.bottom}`} data-roll="bottom"><Letters text={text} /></span>
+export default function RollWord(props: { text: string; malayalam?: string }) {
+  return <span className={styles.word} aria-hidden="true" data-roll-word>
+    <span className={`${styles.row} ${styles.top}`} data-roll="top"><Letters {...props} /></span>
+    <span className={`${styles.row} ${styles.bottom}`} data-roll="bottom"><Letters {...props} /></span>
   </span>;
 }

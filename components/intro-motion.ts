@@ -38,11 +38,13 @@ export function rollLetters(root: Element | Document) {
 }
 
 /** How far letters leave upwards: enough for descenders such as "g" and റ്റ to clear the clip. */
-export const ROLL_OUT = -165;
+export const ROLL_OUT = -172;
+/** Where letters wait below the clip: the top copy just under it, the bottom copy one step further. */
+export const ROLL_IN = 170;
 
 export function hideLetters(letters: ReturnType<typeof rollLetters>) {
-  gsap.set(letters.top, { yPercent: 120 });
-  gsap.set(letters.bottom, { yPercent: 240 });
+  gsap.set(letters.top, { yPercent: ROLL_IN });
+  gsap.set(letters.bottom, { yPercent: 2 * ROLL_IN });
 }
 
 export function rollIn(timeline: gsap.core.Timeline, letters: ReturnType<typeof rollLetters>, position: gsap.Position) {
