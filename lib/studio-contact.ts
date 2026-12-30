@@ -10,9 +10,8 @@ export const studioContact = {
     { name: "LinkedIn", href: "https://www.linkedin.com/company/end-design-lab/" },
     { name: "YouTube", href: "https://www.youtube.com/@ENDdesignlab/featured" },
   ],
-  // Both studios share one office, under END Design Lab's name.
+  // Both studios share one office; pages put the studio's own name above it.
   address: [
-    "END Design Lab",
     "Building No. T.C.23/1434",
     "Golf Links Road, Kowdiar",
     "Thiruvananthapuram, Kerala - 695003",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useStudio } from "@/components/studio-context";
+import { studioNames } from "@/lib/studio";
 import { studioContact } from "@/lib/studio-contact";
 import styles from "./PublicFooter.module.css";
 
@@ -15,7 +16,7 @@ export default function CTASection({ compact = false, backToTop = !compact }: { 
         </details>
         <details name="studio-contact">
           <summary>Office</summary>
-          <div className={styles.entry}><address>{studioContact.address.map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
+          <div className={styles.entry}><address>{[studioNames[studio], ...studioContact.address].map(line => <span key={line} className={styles.addressLine}>{line}</span>)}</address></div>
         </details>
         <details name="studio-contact">
           <summary>Socials</summary>
