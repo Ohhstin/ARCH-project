@@ -28,7 +28,7 @@ export default async function ContactPage() {
             <dl className={styles.details}>
               <div>
                 <dt>Studio address</dt>
-                <dd><address>{[studioNames[studio], ...studioContact.address].map(line => <span key={line}>{line}</span>)}</address></dd>
+                <dd><address>{[studioContact.addressName[studio], ...studioContact.address].map(line => <span key={line}>{line}</span>)}</address></dd>
               </div>
               <div>
                 <dt>General and project inquiries</dt>

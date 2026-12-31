@@ -14,7 +14,8 @@ const sections = [
   ["Projects", "/"], ["Furniture", furniturePath], ["About", "/about"], ["People", "/people"], ["Contact", "/contact"],
 ] as const;
 const studios: Studio[] = ["end", "muttom"];
-const disciplines = ["Architecture", "Interiors", "Landscape"];
+// Label and the value stored with each project.
+const disciplines = [["Architecture", "architecture"], ["Interior", "interiors"], ["Landscape", "landscape"]];
 // studio Muttam's archive is filtered by category (a project's Typology) instead.
 const muttamCategories = ["Private Residential", "Residential Communities", "Commercial and Institutional", "Recreational and Public"];
 const hints = ["Projects", "Kochi", "Residential", "Culture", "Architecture"];
@@ -128,15 +129,15 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
         {studio === "muttom" ? <div className={`${styles.disciplines} ${styles.categories}`}>
           {muttamCategories.map(name => <button key={name} type="button" className={styles.discipline}
             aria-pressed={type === name.toLowerCase()} onClick={() => chooseCategory(name)}>{name}</button>)}
-          <Link className={`${styles.discipline} ${styles.barOnly}`} href={studioPath("end")} onNavigate={switchStudio}>END Design</Link>
+          <Link className={`${styles.discipline} ${styles.barOnly}`} href={studioPath("end")} onNavigate={switchStudio}>{studioNames.end}</Link>
         </div> : <div className={styles.disciplines}>
-          {disciplines.map(name => {
-            const destination = name === "Landscape" ? "muttom" : name === "Architecture" ? "end" : studio;
+          {disciplines.map(([name, value]) => {
+            const destination = value === "landscape" ? "muttom" : value === "architecture" ? "end" : studio;
             if (destination !== studio) {
               return <Link key={name} className={styles.discipline} href={studioPath(destination)} onNavigate={switchStudio}>{name}</Link>;
             }
             return <button key={name} type="button" className={styles.discipline}
-            aria-pressed={current === name.toLowerCase()} onClick={() => choose(name)}>{name}</button>;
+            aria-pressed={current === value} onClick={() => choose(value)}>{name}</button>;
           })}
           <Link className={styles.discipline}
             href={studioPath(studio, furniturePath)}
