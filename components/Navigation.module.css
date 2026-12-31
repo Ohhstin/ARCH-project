@@ -24,7 +24,7 @@
 /* studio Muttam's five longer labels: tighter, and kept clear of the wordmark and search. */
 .categories { gap:clamp(12px,2.2vw,40px); padding-inline:110px 150px; }
 .discipline,.search input { font-size:12px; text-transform:uppercase; }
-.discipline { padding:6px 4px; line-height:16px; letter-spacing:.025em; color:#6b6b6b; cursor:pointer; }
+.discipline { padding:6px 4px; line-height:16px; text-align:center; letter-spacing:.025em; color:#6b6b6b; cursor:pointer; }
 .discipline:hover,.discipline[aria-pressed=true] { color:#000; }
 .mobileToggle,.studios { display:none; }
 .search { position:absolute; right:10px; top:22px; display:flex; align-items:center; gap:8px; }

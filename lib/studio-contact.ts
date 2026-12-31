@@ -10,7 +10,8 @@ export const studioContact = {
     { name: "LinkedIn", href: "https://www.linkedin.com/company/end-design-lab/" },
     { name: "YouTube", href: "https://www.youtube.com/@ENDdesignlab/featured" },
   ],
-  // Both studios share one office; pages put the studio's own name above it.
+  // Both studios share one office, each under its own name.
+  addressName: { end: "END Design Lab", muttom: "Studio Muttam" },
   address: [
     "Building No. T.C.23/1434",
     "Golf Links Road, Kowdiar",

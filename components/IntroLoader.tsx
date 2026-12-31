@@ -7,7 +7,7 @@ import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
 
 const details: Record<Studio, { title: string[]; location: string[] }> = {
-  end: { title: ["Design studio", "Architecture & interiors"], location: ["Thiruvananthapuram", "India"] },
+  end: { title: ["Design studio", "Architecture & interior"], location: ["Thiruvananthapuram", "India"] },
   muttom: { title: ["Design studio", "Landscape"], location: ["Thiruvananthapuram", "India"] },
 };
 
