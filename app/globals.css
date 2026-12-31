@@ -18,7 +18,7 @@
 body { font-family: var(--font-roboto); }
 .malayalam { font-family: var(--font-malayalam), var(--font-roboto), sans-serif; }
 /* മുറ്റം beside "Studio": enlarged so its top meets the top of the S (0.734em / 0.578em), and
-   lighter so its strokes still match. Roboto comes first to keep both on one baseline. */
+   lighter so its strokes still match (RollWord sets its own weight). Roboto comes first to keep both on one baseline. */
 .malayalam-tall { font-family: var(--font-roboto), var(--font-malayalam), sans-serif; font-size: 1.27em; font-weight: 650; }
 /* While the intro loader plays: black behind the page, no vertical scrolling. */
 html.intro-loading { overflow: hidden; }
