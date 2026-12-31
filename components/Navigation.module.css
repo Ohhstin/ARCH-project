@@ -26,6 +26,14 @@
 .discipline,.search input { font-size:12px; text-transform:uppercase; }
 .discipline { padding:6px 4px; line-height:16px; text-align:center; letter-spacing:.025em; color:#6b6b6b; cursor:pointer; }
 .discipline:hover,.discipline[aria-pressed=true] { color:#000; }
+/* A label that turns into another while hovered. The second is laid over the first, so the bar never shifts. */
+.swap { position:relative; display:inline-block; }
+.swap > span,.swap::after { transition:opacity 200ms ease; }
+.swap::after { content:attr(data-hover) / ""; position:absolute; top:0; left:50%; transform:translateX(-50%); white-space:nowrap; opacity:0; }
+@media (hover:hover) and (pointer:fine) {
+ .discipline:hover .swap > span { opacity:0; }
+ .discipline:hover .swap::after { opacity:1; }
+}
 .mobileToggle,.studios { display:none; }
 .search { position:absolute; right:10px; top:22px; display:flex; align-items:center; gap:8px; }
 .search input { width:110px; outline:none; }
@@ -56,6 +64,7 @@
  /* The studio names above already link to END here. */
  .disciplines .barOnly {display:none;}
  .discipline {min-height:44px;text-align:left;}
+ .swap::after {left:0;transform:none;}
  .search {position:relative;top:auto;right:auto;margin:14px 4px;}
  .mobileToggle {display:grid;place-items:center;top:0;right:0;width:max(44px,calc(10vw + 13px));height:44px;}
  .filterIcon {display:grid;gap:3px;width:15px;color:#626262;}

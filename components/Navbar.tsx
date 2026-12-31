@@ -137,7 +137,9 @@ function Navigation({ archive = false, active }: { archive?: boolean; active?: s
               return <Link key={name} className={styles.discipline} href={studioPath(destination)} onNavigate={switchStudio}>{name}</Link>;
             }
             return <button key={name} type="button" className={styles.discipline}
-            aria-pressed={current === value} onClick={() => choose(value)}>{name}</button>;
+            aria-pressed={current === value} onClick={() => choose(value)}>
+              {value === "interiors" ? <span className={styles.swap} data-hover="Studio Muttam"><span>{name}</span></span> : name}
+            </button>;
           })}
           <Link className={styles.discipline}
             href={studioPath(studio, furniturePath)}
