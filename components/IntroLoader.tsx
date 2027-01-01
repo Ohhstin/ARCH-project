@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { studioWords, type Studio } from "@/lib/studio";
-import { ROLL_IN, ROLL_OUT, gsap, handoff, hideLetters, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
+import { ROLL_IN, ROLL_OUT, gsap, handoff, hideLetters, keepsSplashSize, loaderMargin, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./IntroLoader.module.css";
 
@@ -31,7 +31,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
   useLayoutEffect(() => {
     if (!active || !root.current || !panel.current) return;
     played = true;
-    // Arriving from the splash, the name is already full width on black.
+    // Arriving from the splash, the name is already in place on black.
     handoff.studio = null;
     const app = document.querySelector<HTMLElement>(".studio-shell");
     const html = document.documentElement;
@@ -52,6 +52,10 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
 
     // Size the wordmark by the rule the splash also uses, so a hand-off lands exactly.
     function fit() {
+      if (keepsSplashSize(w, h)) {
+        logo.style.fontSize = "var(--splash-name-size)";
+        return;
+      }
       logo.style.fontSize = "100px";
       logo.style.fontSize = 100 * wordmarkScale(word.offsetWidth, word.offsetHeight, w, h) + "px";
     }
@@ -83,7 +87,7 @@ export default function IntroLoader({ studio }: { studio: Studio }) {
       const intro = gsap.timeline({ delay: handedOver ? 0 : 0.25, paused: true });
 
       if (handedOver) {
-        // The name arrives already full width: roll every letter over once, like on a fresh load.
+        // The name arrives already in place: roll every letter over once, like on a fresh load.
         gsap.set(panel.current, { autoAlpha: 0 });
         gsap.set(letters.top, { yPercent: ROLL_IN });
         gsap.set(letters.bottom, { yPercent: 0 });

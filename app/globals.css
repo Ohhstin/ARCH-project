@@ -11,6 +11,8 @@
 
 /* Shared motion curves: quick to answer, long to settle. */
 :root {
+  /* The studio names on the opening screen; the loader matches it on tablets and desktops. */
+  --splash-name-size: clamp(1.2rem, 6.7vw, 6rem);
   --studio-ease-out: cubic-bezier(.23, 1, .32, 1);
   --studio-ease-drawer: cubic-bezier(.32, .72, 0, 1);
 }
