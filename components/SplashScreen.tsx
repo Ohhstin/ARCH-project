@@ -3,7 +3,7 @@
 import { Fragment, useLayoutEffect, useRef, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import { studioNames, studioPath, studioWords, type Studio } from "@/lib/studio";
-import { ROLL_OUT, gsap, handoff, hideLetters, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
+import { ROLL_OUT, gsap, handoff, hideLetters, keepsSplashSize, rollIn, rollLetters, wordmarkScale } from "./intro-motion";
 import RollWord from "./RollWord";
 import styles from "./SplashScreen.module.css";
 
@@ -39,7 +39,7 @@ export default function SplashScreen() {
     return () => ctx.revert();
   }, [router]);
 
-  // The chosen name grows into the loader's full-width wordmark, which then takes over.
+  // The chosen name moves to the centre, growing to full width on phones; the loader's wordmark then takes over.
   function choose(event: MouseEvent<HTMLAnchorElement>, studio: Studio) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reducedMotion()) return;
     event.preventDefault();
@@ -52,7 +52,7 @@ export default function SplashScreen() {
     const other = [...root.current!.querySelectorAll("a")].find(a => a !== link)!;
     const w = window.innerWidth, h = window.innerHeight;
     const rect = chosen.getBoundingClientRect();
-    const scale = wordmarkScale(rect.width, rect.height, w, h);
+    const scale = keepsSplashSize(w, h) ? 1 : wordmarkScale(rect.width, rect.height, w, h);
     // Keep the growing name as live text (no cached layers) so it redraws sharply as it scales.
     gsap.set(chosen.querySelectorAll("[data-letter]"), { willChange: "auto" });
 

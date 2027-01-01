@@ -10,7 +10,7 @@ CustomEase.create("fastInOut", "M0,0 C0.094,0.026 0.124,0.127 0.157,0.29 0.197,0
 
 export { gsap };
 
-/** Set by the splash when a studio name has grown into the loader's wordmark. */
+/** Set by the splash when a studio name has moved into the loader's wordmark. */
 export const handoff: { studio: Studio | null } = { studio: null };
 
 /** The loader's side margin at a viewport width: 2 fluid rem (1.6 on phones). */
@@ -20,8 +20,13 @@ export function loaderMargin(width: number) {
   return { unit, margin: (width < 768 ? 1.6 : 2) * unit };
 }
 
+/** Tablets and desktops keep the splash's name size in the loader; phones, sideways too, fill the width. */
+export function keepsSplashSize(width: number, height: number) {
+  return width >= 1024 || Math.min(width, height) >= 600;
+}
+
 /**
- * The wordmark's scale from a measured box: as wide as the margins allow, but no taller
+ * On phones, the wordmark's scale from a measured box: as wide as the margins allow, but no taller
  * than 18% of the screen (a short word would otherwise fill it).
  * Splash and loader both use it, so the hand-off lands on the same spot.
  */
